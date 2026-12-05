@@ -1,6 +1,10 @@
 <script setup lang="ts">
 // Vitrine dos primitivos Ui* para revisão visual no QA.
-// TODO: esconder/remover antes do lançamento público (hoje só tem noindex).
+// Só existe com `runtimeConfig.public.showUi` ligada (QA); sem a flag, responde 404.
+if (!useRuntimeConfig().public.showUi) {
+  throw createError({ statusCode: 404, statusMessage: 'Not Found', fatal: true })
+}
+
 useSeoMeta({ title: 'Fulgoor — primitivos de UI', robots: 'noindex, nofollow' })
 
 const moods = ['Fresco e marcante', 'Perfumes árabes', 'Para usar à noite', 'Doce e aveludado']

@@ -10,5 +10,7 @@
     "directory": ".output/public",
     "binding": "ASSETS"
   },
+  // QA mostra a vitrine /ui; produção não define esta variável.
+  "vars": { "NUXT_PUBLIC_SHOW_UI": "true" },
   "observability": { "enabled": true }
 }

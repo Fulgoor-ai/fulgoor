@@ -44,7 +44,7 @@
   --fg-color-neutral-200: #cfcdda;
   --fg-color-neutral-300: #c6c3d6; /* numerais 01/02/03 (decorativo) */
   --fg-color-neutral-400: #9893ab;
-  --fg-color-neutral-500: #5f5a72; /* muted/placeholder — ≥4.5:1 em branco, fog e mist-200 */
+  --fg-color-neutral-500: #4d485f; /* muted/placeholder — ≥4.5:1 sobre todas as superfícies, inclusive vidro no topo do gradiente (MIR-78) */
   --fg-color-neutral-600: #4b4a55;
   --fg-color-neutral-700: #34343b;
   --fg-color-neutral-800: #232326;
@@ -52,8 +52,8 @@
 
   /* Feedback */
   --fg-color-green-500: #22b814; /* "MATCH!" do layout — 2.65:1 no branco, só decorativo */
-  --fg-color-green-700: #167a0e; /* versão acessível para texto (≥4.5:1) */
-  --fg-color-red-600: #c23838;
+  --fg-color-green-700: #0b5207; /* texto ≥4.5:1 também sobre o vidro (MIR-78) */
+  --fg-color-red-600: #8a1a1a; /* texto ≥4.5:1 também sobre o vidro (MIR-78) */
   --fg-color-amber-600: #a86200;
 
   /* ---------------------------------------------------------------------------

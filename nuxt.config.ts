@@ -23,7 +23,10 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     // Chaves de provedor de IA entram aqui (privado). Nunca em `public`.
-    public: {},
+    public: {
+      // Vitrine /ui só existe com a flag ligada (QA sim, produção não). NUXT_PUBLIC_SHOW_UI=true
+      showUi: false,
+    },
   },
   compatibilityDate: '2026-12-01',
 

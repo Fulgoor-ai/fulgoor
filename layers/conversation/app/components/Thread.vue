@@ -3,6 +3,8 @@ import type { Message } from '#conversation/types/message'
 
 /** Distância do fim, em px, que ainda conta como "estava no fim". */
 const FOLLOW_TOLERANCE = 80
+/** Acima disso, os turnos mais antigos ficam recolhidos para a rolagem não travar. */
+const COLLAPSE_AFTER = 50
 
 const props = defineProps<{
   messages: readonly Message[]
@@ -16,6 +18,19 @@ const emit = defineEmits<{
 }>()
 
 const scroller = ref<HTMLElement | null>(null)
+const expanded = ref(false)
+const hiddenCount = computed(() => (expanded.value ? 0 : Math.max(0, props.messages.length - COLLAPSE_AFTER)))
+const visibleMessages = computed(() => props.messages.slice(hiddenCount.value))
+
+/** Mostra tudo mantendo na tela o que a pessoa já estava vendo. */
+async function expand() {
+  const el = scroller.value
+  const before = el ? el.scrollHeight - el.scrollTop : 0
+  expanded.value = true
+  await nextTick()
+  if (el) el.scrollTop = el.scrollHeight - before
+}
+
 const atEnd = ref(true)
 const hasNew = ref(false)
 /** Mensagem cuja resposta já foi alinhada ao topo: não puxamos mais a rolagem nela. */
@@ -101,8 +116,16 @@ defineExpose({ scrollToEnd })
       @scroll.passive="onScroll"
     >
       <div class="thread__list">
+        <button
+          v-if="hiddenCount"
+          type="button"
+          class="thread__older"
+          @click="expand"
+        >
+          Mostrar {{ hiddenCount }} {{ hiddenCount === 1 ? 'mensagem anterior' : 'mensagens anteriores' }}
+        </button>
         <ConversationMessage
-          v-for="message in messages"
+          v-for="message in visibleMessages"
           :key="message.id"
           :message="message"
           @retry="emit('retry', $event)"
@@ -143,6 +166,25 @@ defineExpose({ scrollToEnd })
   gap: var(--fg-space-4);
   max-width: var(--fg-width-rich);
   margin-inline: auto;
+}
+
+.thread__older {
+  align-self: center;
+  min-height: var(--fg-tap-target);
+  padding-inline: var(--fg-space-4);
+  font: inherit;
+  font-size: var(--fg-font-size-sm);
+  font-weight: var(--fg-font-weight-semibold);
+  color: var(--fg-text-primary);
+  cursor: pointer;
+  background-color: var(--fg-action-soft-bg);
+  border: 0;
+  border-radius: var(--fg-radius-pill);
+}
+
+.thread__older:focus-visible {
+  outline: none;
+  box-shadow: var(--fg-focus-ring);
 }
 
 .thread__new {

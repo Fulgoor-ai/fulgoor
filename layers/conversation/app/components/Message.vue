@@ -46,9 +46,9 @@ const richParts = computed(() => parts.value.filter(p => p.rich))
       class="message__avatar"
     />
     <div class="message__content">
-      <h3 class="visually-hidden">
+      <h2 class="visually-hidden">
         {{ isUser ? 'Você disse' : 'Fulgoor' }}
-      </h3>
+      </h2>
 
       <div
         v-if="showTyping || textParts.length"

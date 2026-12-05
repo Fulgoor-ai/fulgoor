@@ -89,6 +89,9 @@ async function onSubmit(value: string) {
     v-if="conversation"
     class="conversa"
   >
+    <h1 class="visually-hidden">
+      {{ conversation.title || 'Nova conversa' }}
+    </h1>
     <ConversationThread
       :messages="messages"
       :scroll-key="id"

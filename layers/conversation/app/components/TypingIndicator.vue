@@ -1,24 +1,84 @@
+<script setup lang="ts">
+/** Depois deste tempo sem resposta, o indicador avisa e oferece parar. */
+const SLOW_AFTER_MS = 10_000
+
+const emit = defineEmits<{ stop: [] }>()
+
+const slow = ref(false)
+let timer: ReturnType<typeof setTimeout> | undefined
+
+onMounted(() => {
+  timer = setTimeout(() => (slow.value = true), SLOW_AFTER_MS)
+})
+onBeforeUnmount(() => clearTimeout(timer))
+</script>
+
 <template>
-  <span
-    class="typing"
-    role="status"
-  >
-    <span class="visually-hidden">Fulgoor está respondendo…</span>
+  <span class="typing">
     <span
-      v-for="n in 3"
-      :key="n"
-      class="typing__dot"
-      aria-hidden="true"
-    />
+      role="status"
+      class="typing__status"
+    >
+      <span class="visually-hidden">{{ slow ? 'Ainda pensando…' : 'Fulgoor está respondendo…' }}</span>
+      <span
+        v-for="n in 3"
+        :key="n"
+        class="typing__dot"
+        aria-hidden="true"
+      />
+    </span>
+    <template v-if="slow">
+      <span
+        class="typing__slow"
+        aria-hidden="true"
+      >Ainda pensando…</span>
+      <button
+        type="button"
+        class="typing__stop"
+        @click="emit('stop')"
+      >
+        Parar
+      </button>
+    </template>
   </span>
 </template>
 
 <style scoped>
 .typing {
   display: inline-flex;
-  gap: var(--fg-space-1);
+  flex-wrap: wrap;
+  gap: var(--fg-space-2);
   align-items: center;
   min-height: var(--fg-space-6);
+}
+
+.typing__status {
+  display: inline-flex;
+  gap: var(--fg-space-1);
+  align-items: center;
+}
+
+.typing__slow {
+  font-size: var(--fg-font-size-sm);
+  color: var(--fg-text-secondary);
+}
+
+.typing__stop {
+  min-height: var(--fg-tap-target);
+  padding-inline: var(--fg-space-3);
+  font: inherit;
+  font-size: var(--fg-font-size-sm);
+  font-weight: var(--fg-font-weight-semibold);
+  color: var(--fg-text-primary);
+  cursor: pointer;
+  background-color: var(--fg-action-soft-bg);
+  border: 0;
+  border-radius: var(--fg-radius-pill);
+}
+
+.typing__stop:focus-visible {
+  outline: none;
+  box-shadow: var(--fg-focus-ring);
 }
 
 .typing__dot {

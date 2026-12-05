@@ -19,6 +19,8 @@ onMounted(() => {
 
 providePartActions({ send: value => onSubmit(value) })
 
+const online = useOnline()
+
 const text = ref('')
 const composer = ref<{ focus: () => void } | null>(null)
 
@@ -72,6 +74,7 @@ function onCompare(products: ProductSummary[]) {
 }
 
 async function onSubmit(value: string) {
+  if (!online.value) return // sem conexão o texto fica onde está
   const done = send(value)
   // O envio otimista já aconteceu: se há resposta aberta, o texto foi aceito.
   if (isBusy.value) text.value = ''
@@ -90,6 +93,7 @@ async function onSubmit(value: string) {
       :messages="messages"
       :scroll-key="id"
       @retry="retry($event)"
+      @stop="stop()"
     />
     <div class="conversa__composer">
       <ConversationComparePicker
@@ -103,9 +107,11 @@ async function onSubmit(value: string) {
         :items="visibleSuggestions"
         @select="onSuggestion"
       />
+      <ConversationOfflineNotice v-if="!online" />
       <ConversationComposer
         ref="composer"
         v-model="text"
+        :disabled="!online"
         :state="composerState"
         @submit="onSubmit"
         @stop="stop"

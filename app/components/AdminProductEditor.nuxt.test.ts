@@ -45,8 +45,9 @@ const route = (path: string, method: 'POST' | 'PATCH' | 'GET') =>
     method,
     handler: async (event) => {
       const body = method === 'GET' ? undefined : await readBody(event)
-      calls.push({ path: `${method} ${path}`, body })
-      const respond = responses[`${method} ${path}`]
+      // GET é leitura do painel de estoque; só gravações entram em `calls`.
+      if (method !== 'GET') calls.push({ path: `${method} ${path}`, body })
+      const respond = responses[`${method} ${path}`] ?? (method === 'GET' ? () => adminProduct() : undefined)
       if (!respond) throw createError({ statusCode: 500, statusMessage: 'sem resposta' })
       return respond(event)
     },
@@ -55,6 +56,7 @@ const route = (path: string, method: 'POST' | 'PATCH' | 'GET') =>
 route('/api/admin/products', 'POST')
 route('/api/admin/products/prd_1', 'PATCH')
 route('/api/admin/products/prd_1', 'GET')
+registerEndpoint('/api/admin/presentations/pre_1/stock-history', () => ({ items: [] }))
 route('/api/admin/products/prd_1/publish', 'POST')
 route('/api/admin/products/prd_1/deactivate', 'POST')
 
@@ -152,7 +154,7 @@ describe('AdminProductEditor', () => {
     responses['POST /api/admin/products/prd_1/deactivate'] = () => adminProduct({ status: 'inactive' })
     const w = await open(adminProduct({ status: 'published' }))
     await button(w, 'Desativar').trigger('click')
-    const dialog = w.get('dialog')
+    const dialog = w.findAll('dialog').find(d => d.text().includes('Desativar este perfume?'))!
     expect(dialog.text()).toContain('O cliente e o Qwen deixam de ver este perfume')
     expect(calls).toHaveLength(0)
 
@@ -214,7 +216,8 @@ describe('AdminProductEditor', () => {
     await nextTick()
     // happy-dom não implementa showModal: a abertura é lida pela prop do diálogo.
     const confirms = w.findAllComponents(UiConfirm)
-    expect(confirms.map(c => c.props('open'))).toEqual([false, true])
+    expect(confirms.at(-1)!.props('open')).toBe(true)
+    expect(confirms.slice(0, -1).every(c => !c.props('open'))).toBe(true)
     expect(router.currentRoute.value.path).not.toBe('/conversas')
     expect(w.findAll('dialog').some(d => d.text().includes('Continuar editando'))).toBe(true)
   })

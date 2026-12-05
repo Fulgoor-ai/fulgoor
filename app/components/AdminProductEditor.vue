@@ -11,6 +11,8 @@ const editor = useProductEditor(props.initial)
 const { form, meta, fieldErrors, formError, stale, busy, dirty } = editor
 
 const isNew = computed(() => !meta.value.id)
+// Estoque só existe para apresentações já gravadas (têm id).
+const savedPresentations = computed(() => form.value.presentations.filter(p => p.id))
 const working = computed(() => busy.value !== null)
 
 // Depois de criar, a rota passa a ser a do perfume (sem perder o histórico anterior).
@@ -144,6 +146,19 @@ defineExpose({ editor })
       </template>
     </div>
 
+    <section
+      v-if="meta.id && savedPresentations.length"
+      class="editor__stock"
+    >
+      <AdminStockPanel
+        v-for="pr in savedPresentations"
+        :key="pr.id"
+        :product-id="meta.id"
+        :presentation-id="pr.id!"
+        :label="`${pr.kind === 'decant' ? 'Decant' : 'Frasco'} ${pr.volumeMl} ml`"
+      />
+    </section>
+
     <UiConfirm
       v-model:open="confirmingDeactivate"
       title="Desativar este perfume?"
@@ -197,6 +212,12 @@ defineExpose({ editor })
 
 .editor__alert p {
   margin: 0;
+}
+
+.editor__stock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fg-space-4);
 }
 
 .editor__actions {

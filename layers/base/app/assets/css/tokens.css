@@ -138,6 +138,7 @@
   --fg-safe-bottom: env(safe-area-inset-bottom, 0px);
 
   --fg-z-base: 0;
+  --fg-z-above-link: 1; /* ação secundária acima do .stretched-link de um card */
   --fg-z-sticky: 10; /* header */
   --fg-z-composer: 20;
   --fg-z-drawer: 30; /* menu, carrinho */

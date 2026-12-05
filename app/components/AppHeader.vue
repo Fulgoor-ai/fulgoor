@@ -60,6 +60,7 @@ const emit = defineEmits<{
         v-if="cartCount > 0"
         label="Carrinho"
         icon="lucide:shopping-bag"
+        variant="soft"
         to="/kit"
         :badge="cartCount"
       />
@@ -77,6 +78,9 @@ const emit = defineEmits<{
   align-items: center;
   height: var(--fg-header-height);
   padding-inline: var(--fg-space-2);
+  background-color: var(--fg-header-bg);
+  border-bottom: var(--fg-border-width-thin) solid var(--fg-border-subtle);
+  backdrop-filter: blur(var(--fg-blur-glass));
 }
 
 .header__start,

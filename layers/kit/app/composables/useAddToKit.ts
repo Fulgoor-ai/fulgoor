@@ -31,8 +31,12 @@ export function useAddToKit() {
       refuse(result.reason)
       return result
     }
+    const presentation = product.presentations.find(p => p.id === presentationId)
+    const what = presentation ? `${product.name} · Decant de ${presentation.volumeMl} ml` : product.name
     toast.show({
       message: 'Adicionado ao kit',
+      detail: `${what} · ${kit.count} de ${kit.capacity}`,
+      icon: 'lucide:circle-check',
       actions: [viewKit, { label: 'Desfazer', onClick: () => kit.remove(product.slug) }],
     })
     return result

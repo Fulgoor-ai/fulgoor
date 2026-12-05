@@ -20,6 +20,8 @@ function onAction(toast: ToastItem, action: ToastAction) {
       v-for="toast in toasts"
       :key="toast.id"
       :message="toast.message"
+      :detail="toast.detail"
+      :icon="toast.icon"
       :actions="toast.actions"
       @action="onAction(toast, $event)"
     />

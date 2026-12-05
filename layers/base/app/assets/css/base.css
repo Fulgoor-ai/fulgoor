@@ -75,3 +75,20 @@ button {
 .stretched-link:focus-visible {
   box-shadow: none;
 }
+
+/* Listas que rolam na horizontal: a borda com mais conteúdo esmaece (mask não rola junto). */
+.scroll-wrap {
+  position: relative;
+}
+
+.scroll-edges[data-more-end] {
+  mask-image: var(--fg-scroll-mask-end);
+}
+
+.scroll-edges[data-more-start] {
+  mask-image: var(--fg-scroll-mask-start);
+}
+
+.scroll-edges[data-more-start][data-more-end] {
+  mask-image: var(--fg-scroll-mask-both);
+}

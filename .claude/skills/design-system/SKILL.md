@@ -93,41 +93,6 @@ Vitrine para revisão visual: rota `/ui` (`app/pages/ui.vue`) — adicione cada 
 Um primitivo `Ui*` **não conhece domínio**: nada de `product`, `message`, `kit`
 nas props. Se precisa saber o que é um perfume, pertence a `catalog`.
 
-## Responsivo
-
-Só existem layouts mobile (393 px). Tablet e desktop seguem a proposta da MIR-58
-**(aguardando aprovação; as telas já seguem)**.
-
-### Faixas
-
-| Faixa | Largura | Media query |
-|---|---|---|
-| Mobile | até 767 px | estilo base, sem query |
-| Tablet | 768 a 1023 px | `@media (min-width: 768px)` |
-| Desktop | 1024 px ou mais | `@media (min-width: 1024px)` |
-
-Mobile-first: nunca `max-width` em media query. Custom properties não funcionam em media
-query, então os valores 768/1024 são os únicos números crus permitidos ali.
-Em JS, use `useMediaQuery('(min-width: 1024px)')` — mas prefira CSS: layout que muda só
-com media query não pisca na hidratação.
-
-### Por tela
-
-- **Header:** desktop = logo à esquerda, links à direita (Como funciona, Minhas conversas,
-  carrinho). Hambúrguer só abaixo de 1024 px.
-- **Conversa:** coluna única centralizada, `--fg-width-thread` (720 px). Respostas ricas
-  até `--fg-width-rich` (960 px). Carrossel vira grade com até 3 cards visíveis e setas;
-  comparação mostra até 3 lado a lado.
-- **Composer:** fixo no rodapé da coluna. Enter envia, Shift+Enter quebra linha, Esc interrompe.
-- **Home:** os 3 cards do seletor de sensação visíveis sem rolagem; chips quebram linha;
-  "Como funciona" em 3 colunas.
-- **Detalhe:** 2 colunas (imagem fixa à esquerda, informações à direita), até
-  `--fg-width-page` (1120 px).
-- **Kit:** grade de 2 colunas e resumo fixo à direita (total, crédito, ação principal).
-  No mobile, o resumo vira barra fixa no rodapé.
-- **Interação:** hover em tudo que é clicável (só em `@media (hover: hover)`); foco por
-  teclado sempre visível.
-
 ## Fluxo: implementar uma tela do layout
 
 1. Mapeie cada elemento → primitivo `Ui*` existente → componente de contexto.

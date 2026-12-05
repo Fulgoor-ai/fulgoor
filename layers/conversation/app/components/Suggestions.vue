@@ -6,6 +6,9 @@ defineProps<{
   disabled?: boolean
 }>()
 
+const track = ref<HTMLElement | null>(null)
+const { moreStart, moreEnd, scrollPage } = useScrollEdges(track)
+
 const emit = defineEmits<{
   /** `reply` envia o texto; `action` dispara um fluxo (decidido pela página). */
   select: [suggestion: Suggestion]
@@ -15,18 +18,30 @@ const emit = defineEmits<{
 <template>
   <div
     v-if="items.length"
-    class="suggestions"
-    role="group"
-    aria-label="Sugestões de resposta"
+    class="scroll-wrap"
   >
-    <UiChip
-      v-for="item in items"
-      :key="item.id"
-      :disabled="disabled"
-      @click="emit('select', item)"
+    <div
+      ref="track"
+      class="suggestions scroll-edges"
+      role="group"
+      aria-label="Sugestões de resposta"
+      :data-more-start="moreStart || undefined"
+      :data-more-end="moreEnd || undefined"
     >
-      {{ item.label }}
-    </UiChip>
+      <UiChip
+        v-for="item in items"
+        :key="item.id"
+        :disabled="disabled"
+        @click="emit('select', item)"
+      >
+        {{ item.label }}
+      </UiChip>
+    </div>
+    <UiScrollHint
+      :more-start="moreStart"
+      :more-end="moreEnd"
+      @page="scrollPage"
+    />
   </div>
 </template>
 

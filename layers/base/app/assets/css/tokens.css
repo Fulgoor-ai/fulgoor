@@ -239,6 +239,26 @@
   --fg-avatar-size-sm: var(--fg-space-6); /* 24 — ao lado de mensagem */
   --fg-avatar-size-md: var(--fg-space-8); /* 32 — cabeçalho da conversa */
 
+  /* Header fixo: vidro leve para o conteúdo não passar "por baixo" do logo */
+  --fg-header-bg: rgb(204 215 226 / 0.8);
+
+  /* Aviso (UiToast) sobre fundo escuro */
+  --fg-toast-icon: var(--fg-color-green-500);
+  --fg-toast-detail: var(--fg-color-neutral-300);
+  --fg-toast-action-border: var(--fg-color-neutral-400);
+
+  /* Esmaecimento da borda de listas que rolam (indica que há mais) */
+  --fg-scroll-fade: 2.5rem; /* 40 */
+  --fg-scroll-mask-end: linear-gradient(to right, currentcolor calc(100% - var(--fg-scroll-fade)), transparent);
+  --fg-scroll-mask-start: linear-gradient(to left, currentcolor calc(100% - var(--fg-scroll-fade)), transparent);
+  --fg-scroll-mask-both: linear-gradient(
+    to right,
+    transparent,
+    currentcolor var(--fg-scroll-fade),
+    currentcolor calc(100% - var(--fg-scroll-fade)),
+    transparent
+  );
+
   /* Selo de contagem do UiIconButton (carrinho no header) */
   --fg-badge-size: 1.125rem; /* 18 */
   --fg-badge-bg: var(--fg-surface-inverse);

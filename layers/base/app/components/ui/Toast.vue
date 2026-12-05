@@ -3,6 +3,8 @@ import type { ToastAction } from '../../composables/useToast'
 
 defineProps<{
   message: string
+  detail?: string
+  icon?: `lucide:${string}`
   actions?: readonly ToastAction[]
 }>()
 
@@ -14,18 +16,33 @@ const emit = defineEmits<{
 
 <template>
   <div class="toast">
-    <p class="toast__message">
-      {{ message }}
-    </p>
+    <UiIcon
+      v-if="icon"
+      :name="icon"
+      class="toast__icon"
+      aria-hidden="true"
+    />
+    <div class="toast__text">
+      <p class="toast__message">
+        {{ message }}
+      </p>
+      <p
+        v-if="detail"
+        class="toast__detail"
+      >
+        {{ detail }}
+      </p>
+    </div>
     <div
       v-if="actions?.length"
       class="toast__actions"
     >
       <button
-        v-for="action in actions"
+        v-for="(action, index) in actions"
         :key="action.label"
         type="button"
         class="toast__action"
+        :class="{ 'toast__action--primary': index === 0 && actions.length > 1 }"
         @click="emit('action', action)"
       >
         {{ action.label }}
@@ -36,12 +53,11 @@ const emit = defineEmits<{
 
 <style scoped>
 .toast {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--fg-space-2) var(--fg-space-4);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--fg-space-2) var(--fg-space-3);
   align-items: center;
-  justify-content: space-between;
-  padding: var(--fg-space-2) var(--fg-space-4);
+  padding: var(--fg-space-3) var(--fg-space-4);
   color: var(--fg-text-on-inverse);
   background-color: var(--fg-surface-inverse);
   border-radius: var(--fg-radius-xl);
@@ -49,18 +65,42 @@ const emit = defineEmits<{
   animation: toast-in var(--fg-duration-base) var(--fg-ease-enter) both;
 }
 
-.toast__message {
-  margin: 0;
-  font-size: var(--fg-font-size-sm);
+/* Sem ícone, o texto ocupa a linha toda. */
+.toast:not(:has(.toast__icon)) {
+  grid-template-columns: 1fr;
 }
 
+.toast__icon {
+  font-size: var(--fg-font-size-xl);
+  color: var(--fg-toast-icon);
+}
+
+.toast__text {
+  min-width: 0;
+}
+
+.toast__message {
+  margin: 0;
+  font-size: var(--fg-font-size-md);
+  font-weight: var(--fg-font-weight-semibold);
+}
+
+.toast__detail {
+  margin: 0;
+  font-size: var(--fg-font-size-sm);
+  color: var(--fg-toast-detail);
+  overflow-wrap: anywhere;
+}
+
+/* Ações numa linha própria, com o mesmo peso e alvo de toque cheio. */
 .toast__actions {
   display: flex;
-  gap: var(--fg-space-1);
+  gap: var(--fg-space-2);
+  grid-column: 1 / -1;
 }
 
 .toast__action {
-  min-width: var(--fg-tap-target);
+  flex: 1;
   min-height: var(--fg-tap-target);
   padding-inline: var(--fg-space-3);
   font: inherit;
@@ -69,9 +109,18 @@ const emit = defineEmits<{
   color: inherit;
   cursor: pointer;
   background: none;
-  border: 0;
+  border: var(--fg-border-width-thin) solid var(--fg-toast-action-border);
   border-radius: var(--fg-radius-pill);
-  text-decoration: underline;
+}
+
+.toast__action--primary {
+  color: var(--fg-surface-inverse);
+  background-color: var(--fg-text-on-inverse);
+  border-color: var(--fg-text-on-inverse);
+}
+
+.toast__action:focus-visible {
+  box-shadow: var(--fg-focus-ring);
 }
 
 @keyframes toast-in {

@@ -10,6 +10,9 @@ const emit = defineEmits<{
 
 const actions = usePartActions()
 
+const track = ref<HTMLElement | null>(null)
+const { moreStart, moreEnd, scrollPage } = useScrollEdges(track)
+
 function pick(option: MoodOption) {
   emit('select', option)
   actions.send?.(option.prompt)
@@ -17,45 +20,55 @@ function pick(option: MoodOption) {
 </script>
 
 <template>
-  <ul
-    class="mood"
-    aria-label="Como você gostaria de se sentir"
-  >
-    <li
-      v-for="option in part.options"
-      :key="option.id"
-      class="mood__item"
+  <div class="scroll-wrap">
+    <ul
+      ref="track"
+      class="mood scroll-edges"
+      aria-label="Como você gostaria de se sentir"
+      :data-more-start="moreStart || undefined"
+      :data-more-end="moreEnd || undefined"
     >
-      <UiCard
-        as="div"
-        surface="glass"
-        padding="sm"
-        interactive
-        class="mood__card"
+      <li
+        v-for="option in part.options"
+        :key="option.id"
+        class="mood__item"
       >
-        <!-- Imagens do seletor chegam com a MIR-59; até lá, o placeholder neutro. -->
-        <UiImage
-          :src="null"
-          alt=""
-          ratio="4/3"
-          radius="md"
-        />
-        <button
-          type="button"
-          class="mood__button stretched-link"
-          @click="pick(option)"
+        <UiCard
+          as="div"
+          surface="glass"
+          padding="sm"
+          interactive
+          class="mood__card"
         >
-          {{ option.label }}
-        </button>
-        <span
-          v-if="option.description"
-          class="mood__description"
-        >
-          {{ option.description }}
-        </span>
-      </UiCard>
-    </li>
-  </ul>
+          <!-- Imagens do seletor chegam com a MIR-59; até lá, o placeholder neutro. -->
+          <UiImage
+            :src="null"
+            alt=""
+            ratio="4/3"
+            radius="md"
+          />
+          <button
+            type="button"
+            class="mood__button stretched-link"
+            @click="pick(option)"
+          >
+            {{ option.label }}
+          </button>
+          <span
+            v-if="option.description"
+            class="mood__description"
+          >
+            {{ option.description }}
+          </span>
+        </UiCard>
+      </li>
+    </ul>
+    <UiScrollHint
+      :more-start="moreStart"
+      :more-end="moreEnd"
+      @page="scrollPage"
+    />
+  </div>
 </template>
 
 <style scoped>

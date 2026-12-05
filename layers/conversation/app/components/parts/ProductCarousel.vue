@@ -8,6 +8,7 @@ const props = defineProps<{ part: Extract<MessagePart, { type: 'product-carousel
 const VISIBLE_DESKTOP = 3
 
 const scroller = ref<HTMLElement | null>(null)
+const { moreStart, moreEnd } = useScrollEdges(scroller)
 const hasArrows = computed(() => props.part.products.length > VISIBLE_DESKTOP)
 
 const cards = () => [...(scroller.value?.querySelectorAll<HTMLElement>('article') ?? [])]
@@ -70,7 +71,9 @@ function open(product: ProductSummary) {
 
     <ul
       ref="scroller"
-      class="carousel__track"
+      class="carousel__track scroll-edges"
+      :data-more-start="moreStart || undefined"
+      :data-more-end="moreEnd || undefined"
       role="group"
       aria-roledescription="carrossel"
       aria-label="Perfumes sugeridos"

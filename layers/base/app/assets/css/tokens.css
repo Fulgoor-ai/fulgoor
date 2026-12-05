@@ -134,6 +134,8 @@
   --fg-header-height: 3.5rem; /* 56 */
   --fg-content-max: 40rem; /* 640 — coluna de conversa em telas largas */
   --fg-gutter: var(--fg-space-4);
+  --fg-gutter-start: max(var(--fg-gutter), env(safe-area-inset-left, 0px)); /* gutter + entalhe lateral */
+  --fg-gutter-end: max(var(--fg-gutter), env(safe-area-inset-right, 0px));
   --fg-tap-target: 2.75rem; /* 44 — mínimo de alvo de toque */
   --fg-safe-bottom: env(safe-area-inset-bottom, 0px);
 

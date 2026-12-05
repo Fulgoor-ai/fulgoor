@@ -78,17 +78,17 @@ Vitrine para revisão visual: rota `/ui` (`app/pages/ui.vue`) — adicione cada 
 | Componente | Variantes / notas |
 |---|---|
 | `UiButton` ✅ | `variant: primary (preto) \| soft (violeta) \| ghost`, `size: sm\|md\|lg`, `block`, `loading`, `to` (vira link), slots `leading`/`trailing` |
-| `UiIconButton` | Exige `label` (vira `aria-label`). Usado em menu, voltar, carrinho, seta de card |
+| `UiIconButton` ✅ | Exige `label` (vira `aria-label`). `icon`, `variant: ghost \| soft`, `to`, `badge` (contagem entra no nome acessível: “Carrinho, 2 itens”). Sempre 44px |
 | `UiChip` ✅ | Resposta rápida (sem `selected`) ou filtro (com `selected` → `aria-pressed` + check). `to` |
 | `UiChipGroup` | Scroll horizontal com snap ou wrap; `role="group"` + label |
 | `UiCard` ✅ | `surface: glass \| raised \| sunken`, `padding: none\|sm\|md\|lg`, `as`, `interactive` (+ `.stretched-link`) |
 | `UiMeter` ✅ | Barra de nota (Doçura etc.). `value 0–1`, `label`, `hideLabel`, `valueText`; `role="meter"` |
-| `UiAvatar` | `variant: assistant` (orbe gradiente) |
+| `UiAvatar` ✅ | `variant: assistant` (orbe gradiente), `size: sm (24) \| md (32)`. Decorativo salvo com `label` |
 | `UiImage` | Wrapper de `<NuxtImg>` com raio, aspect-ratio fixo e skeleton |
 | `UiSkeleton` | Shimmer respeitando reduced-motion |
-| `UiPrice` | Formata BRL via `Intl.NumberFormat('pt-BR')`. Nunca formatar preço na mão |
-| `UiSectionLabel` | “COMO FUNCIONA”, “NOTAS”, “OCASIÃO” |
-| `UiIcon` | Wrapper de `<Icon>` (`@nuxt/icon`, set **Lucide** apenas). Decorativo por padrão (`aria-hidden`) |
+| `UiPrice` ✅ | `cents` inteiro → BRL via `formatCurrency`. `size: md \| lg`. Fracionado não renderiza (erro no console). Nunca formatar preço na mão |
+| `UiSectionLabel` ✅ | “COMO FUNCIONA”, “NOTAS”, “OCASIÃO”. `as: h2 \| h3 \| p` |
+| `UiIcon` ✅ | Wrapper de `<Icon>` (`@nuxt/icon`, set **Lucide** apenas: `name` tipado `lucide:*`). Decorativo por padrão (`aria-hidden`); com `label` vira `role="img"` |
 
 Um primitivo `Ui*` **não conhece domínio**: nada de `product`, `message`, `kit`
 nas props. Se precisa saber o que é um perfume, pertence a `catalog`.

@@ -13,6 +13,9 @@ const toggle = (mood: string) => {
 
 const cartCount = ref(2)
 
+const toast = useToast()
+const showToast = () => toast.show({ message: 'Adicionado ao kit', actions: [{ label: 'Ver kit', onClick: () => {} }, { label: 'Desfazer', onClick: () => {} }] })
+
 // Simula o ciclo do composer: sending → streaming → idle, e o pai limpa o texto.
 const draft = ref('')
 const composerState = ref<'idle' | 'sending' | 'streaming'>('idle')
@@ -39,6 +42,19 @@ const send = () => {
     <h1 class="showcase__title">
       Primitivos de UI
     </h1>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
+        UiToast
+      </h2>
+      <UiButton @click="showToast">
+        Mostrar aviso
+      </UiButton>
+      <UiToast
+        message="Adicionado ao kit"
+        :actions="[{ label: 'Ver kit', onClick: () => {} }, { label: 'Desfazer', onClick: () => {} }]"
+      />
+    </section>
 
     <section class="showcase__section">
       <h2 class="showcase__label">

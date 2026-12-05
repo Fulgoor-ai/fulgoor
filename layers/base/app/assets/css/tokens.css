@@ -211,6 +211,9 @@
   --fg-bubble-max-width: 85%;
   --fg-border-width-dashed: 0.125rem; /* 2 — vaga tracejada do kit */
   --fg-kit-slot-min-height: 8rem;
+  --fg-overlay-scrim: rgb(35 35 38 / 0.4); /* fundo atrás de diálogos */
+  --fg-kit-picker-width: 26rem;
+  --fg-toast-bottom: 8rem; /* acima do composer e da barra do resumo do kit */
   --fg-kit-summary-space: 6rem; /* respiro para a barra fixa do resumo no mobile */
   --fg-mood-card-width: 9.5rem; /* 152 — o terceiro card aparece cortado no mobile */
   --fg-carousel-card-width: 10.5rem; /* 168 — o segundo card aparece cortado no mobile */

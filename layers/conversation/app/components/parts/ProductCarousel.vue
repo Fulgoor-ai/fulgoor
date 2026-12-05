@@ -32,6 +32,21 @@ function onKeydown(event: KeyboardEvent) {
   next.focus()
 }
 
+// Escolher o decant: abre a escolha de apresentação; o kit decide e avisa.
+const { has, canChoose, add } = useAddToKit()
+const chosen = ref<ProductSummary | null>(null)
+const picking = ref(false)
+
+function choose(product: ProductSummary) {
+  if (!canChoose(product)) return
+  chosen.value = product
+  picking.value = true
+}
+
+function onPick(presentationId: string) {
+  if (chosen.value) add(chosen.value, presentationId)
+}
+
 // A página do perfume é da issue de detalhe; aqui só traduzimos `select` em navegação.
 function open(product: ProductSummary) {
   navigateTo(`/perfume/${product.slug}`)
@@ -70,7 +85,29 @@ function open(product: ProductSummary) {
           :product="product"
           variant="compact"
           @select="open"
-        />
+        >
+          <template #actions>
+            <span
+              v-if="has(product.slug)"
+              class="carousel__in-kit"
+            >
+              <UiIcon
+                name="lucide:check"
+                aria-hidden="true"
+              />
+              No kit
+            </span>
+            <button
+              v-else
+              type="button"
+              class="carousel__choose"
+              :aria-label="`Escolher decant de ${product.name}`"
+              @click="choose(product)"
+            >
+              Escolher decant
+            </button>
+          </template>
+        </CatalogProductCard>
       </li>
     </ul>
 
@@ -86,6 +123,13 @@ function open(product: ProductSummary) {
         aria-hidden="true"
       />
     </button>
+
+    <KitPresentationPicker
+      v-if="chosen"
+      v-model:open="picking"
+      :product="chosen"
+      @pick="onPick"
+    />
   </div>
 </template>
 
@@ -116,6 +160,31 @@ function open(product: ProductSummary) {
   flex: 0 0 var(--fg-carousel-card-width);
   min-width: 0;
   scroll-snap-align: start;
+}
+
+.carousel__choose,
+.carousel__in-kit {
+  display: inline-flex;
+  gap: var(--fg-space-1);
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--fg-tap-target);
+  font: inherit;
+  font-size: var(--fg-font-size-sm);
+  font-weight: var(--fg-font-weight-semibold);
+}
+
+.carousel__choose {
+  color: var(--fg-text-accent);
+  cursor: pointer;
+  background-color: var(--fg-action-soft-bg);
+  border: 0;
+  border-radius: var(--fg-radius-pill);
+}
+
+.carousel__in-kit {
+  color: var(--fg-text-success);
 }
 
 .carousel__arrow {

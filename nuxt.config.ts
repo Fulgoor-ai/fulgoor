@@ -40,6 +40,10 @@ export default defineNuxtConfig({
         provider: 'google',
         weights: [400, 500, 600, 700, 800],
         styles: ['normal', 'italic'],
+        // O nome só aparece dentro do token --fg-font-sans, e o @nuxt/fonts
+        // só injeta @font-face quando vê `font-family: <nome>` literal.
+        // Sem `global`, a fonte nunca carrega.
+        global: true,
       },
     ],
   },

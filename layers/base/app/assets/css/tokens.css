@@ -1,0 +1,234 @@
+/* =============================================================================
+   Fulgoor — Design Tokens
+   Fonte única de verdade visual. Três camadas:
+     1. Primitivos  (--fg-color-violet-700)  → valores brutos. NUNCA usar em componente.
+     2. Semânticos  (--fg-text-primary)      → intenção. É o que componentes usam.
+     3. Componente  (--fg-bubble-user-bg)    → só quando um componente precisa de
+                                                 um ajuste que não é reutilizável.
+   Regras: ver .claude/skills/design-system/SKILL.md
+   ============================================================================= */
+
+:root {
+  /* ---------------------------------------------------------------------------
+     1. PRIMITIVOS
+     --------------------------------------------------------------------------- */
+
+  /* Violet — marca, interação, chips, barras de nota */
+  --fg-color-violet-50: #f5f0fd;
+  --fg-color-violet-100: #e9def9;
+  --fg-color-violet-200: #dccdf3; /* chips */
+  --fg-color-violet-300: #c9b6ef; /* bolha do usuário */
+  --fg-color-violet-400: #a68be0;
+  --fg-color-violet-500: #7d5bcc;
+  --fg-color-violet-600: #5e3cad;
+  --fg-color-violet-700: #4a2a8c; /* barras de nota, texto de chip, borda tracejada */
+  --fg-color-violet-800: #3a1f70;
+  --fg-color-violet-900: #261349;
+
+  /* Mist — azul-acinzentado do fundo e superfícies "vidro" */
+  --fg-color-mist-50: #eef2f6;
+  --fg-color-mist-100: #dfe6ee;
+  --fg-color-mist-200: #ccd7e2; /* fundo da página de detalhe, cards de vidro */
+  --fg-color-mist-300: #b3c4d4; /* topo do gradiente */
+  --fg-color-mist-400: #93a7bb;
+
+  /* Fog — cinza-esverdeado da base do gradiente */
+  --fg-color-fog-100: #dde2de; /* base do gradiente */
+  --fg-color-fog-200: #d1d8d3;
+
+  /* Neutros */
+  --fg-color-neutral-0: #ffffff;
+  --fg-color-neutral-50: #f7f7f9;
+  --fg-color-neutral-100: #e4e4e9; /* trilho das barras */
+  --fg-color-neutral-150: #dcdde3; /* "Adicionar outra" */
+  --fg-color-neutral-200: #cfcdda;
+  --fg-color-neutral-300: #c6c3d6; /* numerais 01/02/03 (decorativo) */
+  --fg-color-neutral-400: #9893ab;
+  --fg-color-neutral-500: #5f5a72; /* muted/placeholder — ≥4.5:1 em branco, fog e mist-200 */
+  --fg-color-neutral-600: #4b4a55;
+  --fg-color-neutral-700: #34343b;
+  --fg-color-neutral-800: #232326;
+  --fg-color-neutral-1000: #000000;
+
+  /* Feedback */
+  --fg-color-green-500: #22b814; /* "MATCH!" do layout — 2.65:1 no branco, só decorativo */
+  --fg-color-green-700: #167a0e; /* versão acessível para texto (≥4.5:1) */
+  --fg-color-red-600: #c23838;
+  --fg-color-amber-600: #a86200;
+
+  /* ---------------------------------------------------------------------------
+     TIPOGRAFIA
+     --------------------------------------------------------------------------- */
+  --fg-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+
+  /* Escala mobile-first (base 393px). Display é fluido até desktop. */
+  --fg-font-size-xs: 0.75rem; /* 12 — legenda, rótulo de nota */
+  --fg-font-size-sm: 0.8125rem; /* 13 — chips, texto de card */
+  --fg-font-size-md: 0.9375rem; /* 15 — corpo, mensagens */
+  --fg-font-size-lg: 1.0625rem; /* 17 — título de seção/passo */
+  --fg-font-size-xl: 1.25rem; /* 20 — nome do produto, preço */
+  --fg-font-size-2xl: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem); /* 22→28 hero */
+  --fg-font-size-numeral: 2.5rem; /* 40 — 01/02/03 */
+
+  --fg-font-weight-regular: 400;
+  --fg-font-weight-medium: 500;
+  --fg-font-weight-semibold: 600;
+  --fg-font-weight-bold: 700;
+  --fg-font-weight-extrabold: 800;
+
+  --fg-line-height-tight: 1.2;
+  --fg-line-height-snug: 1.35;
+  --fg-line-height-normal: 1.5;
+
+  --fg-letter-spacing-caps: 0.02em; /* "COMO FUNCIONA", "NOTAS" */
+
+  /* ---------------------------------------------------------------------------
+     ESPAÇAMENTO (base 4px)
+     --------------------------------------------------------------------------- */
+  --fg-space-0: 0;
+  --fg-space-1: 0.25rem; /* 4 */
+  --fg-space-2: 0.5rem; /* 8 */
+  --fg-space-3: 0.75rem; /* 12 */
+  --fg-space-4: 1rem; /* 16 — gutter lateral padrão */
+  --fg-space-5: 1.25rem; /* 20 */
+  --fg-space-6: 1.5rem; /* 24 */
+  --fg-space-8: 2rem; /* 32 */
+  --fg-space-10: 2.5rem; /* 40 */
+  --fg-space-12: 3rem; /* 48 */
+  --fg-space-16: 4rem; /* 64 */
+
+  /* ---------------------------------------------------------------------------
+     RAIOS
+     --------------------------------------------------------------------------- */
+  --fg-radius-xs: 0.25rem; /* 4 */
+  --fg-radius-sm: 0.5rem; /* 8 — miniaturas de acorde */
+  --fg-radius-md: 0.75rem; /* 12 — imagens */
+  --fg-radius-lg: 1rem; /* 16 — cards de produto */
+  --fg-radius-xl: 1.25rem; /* 20 — bolhas, cards brancos */
+  --fg-radius-2xl: 1.5rem; /* 24 — composer */
+  --fg-radius-pill: 999px; /* chips, botão CTA */
+
+  /* ---------------------------------------------------------------------------
+     ELEVAÇÃO / EFEITOS
+     --------------------------------------------------------------------------- */
+  --fg-shadow-sm: 0 1px 2px rgb(35 35 38 / 0.06);
+  --fg-shadow-md: 0 4px 16px rgb(35 35 38 / 0.08);
+  --fg-shadow-glow: 0 4px 14px rgb(125 91 204 / 0.28); /* botão enviar */
+  --fg-blur-glass: 12px;
+
+  /* ---------------------------------------------------------------------------
+     MOVIMENTO
+     --------------------------------------------------------------------------- */
+  --fg-duration-instant: 80ms;
+  --fg-duration-fast: 150ms; /* hover, press */
+  --fg-duration-base: 220ms; /* entrada de mensagem, chips */
+  --fg-duration-slow: 360ms; /* barras de nota, transição de página */
+  --fg-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --fg-ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --fg-ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  /* ---------------------------------------------------------------------------
+     LAYOUT / Z-INDEX
+     --------------------------------------------------------------------------- */
+  --fg-header-height: 3.5rem; /* 56 */
+  --fg-content-max: 40rem; /* 640 — coluna de conversa em telas largas */
+  --fg-gutter: var(--fg-space-4);
+  --fg-tap-target: 2.75rem; /* 44 — mínimo de alvo de toque */
+  --fg-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  --fg-z-base: 0;
+  --fg-z-sticky: 10; /* header */
+  --fg-z-composer: 20;
+  --fg-z-drawer: 30; /* menu, carrinho */
+  --fg-z-toast: 40;
+  --fg-z-modal: 50;
+
+  /* ---------------------------------------------------------------------------
+     2. SEMÂNTICOS — use estes nos componentes
+     --------------------------------------------------------------------------- */
+
+  /* Fundo */
+  --fg-bg-app: linear-gradient(
+    180deg,
+    var(--fg-color-mist-300) 0%,
+    var(--fg-color-fog-100) 55%,
+    var(--fg-color-fog-100) 100%
+  );
+  --fg-bg-app-solid: var(--fg-color-mist-200); /* fallback / páginas de detalhe */
+
+  /* Superfícies */
+  --fg-surface-glass: rgb(204 215 226 / 0.72); /* bolha IA, cards no chat */
+  --fg-surface-raised: var(--fg-color-neutral-0); /* composer, card de recomendação */
+  --fg-surface-sunken: var(--fg-color-neutral-150); /* placeholders, "adicionar outra" */
+  --fg-surface-accent: var(--fg-color-violet-200); /* chips */
+  --fg-surface-accent-strong: var(--fg-color-violet-300); /* bolha do usuário */
+  --fg-surface-inverse: var(--fg-color-neutral-1000); /* CTA primário */
+
+  /* Texto */
+  --fg-text-primary: var(--fg-color-neutral-800);
+  --fg-text-secondary: var(--fg-color-neutral-600);
+  --fg-text-muted: var(--fg-color-neutral-500);
+  --fg-text-placeholder: var(--fg-color-neutral-500);
+  --fg-text-decorative: var(--fg-color-neutral-300); /* NUNCA para conteúdo legível */
+  --fg-text-accent: var(--fg-color-violet-700);
+  --fg-text-on-accent: var(--fg-color-violet-800);
+  --fg-text-on-inverse: var(--fg-color-neutral-0);
+  --fg-text-success: var(--fg-color-green-700);
+  --fg-text-danger: var(--fg-color-red-600);
+
+  /* Bordas / foco */
+  --fg-border-subtle: rgb(35 35 38 / 0.08);
+  --fg-border-strong: var(--fg-color-neutral-200);
+  --fg-border-accent: var(--fg-color-violet-700);
+  --fg-focus-ring: 0 0 0 3px rgb(125 91 204 / 0.45);
+
+  /* Ações */
+  --fg-action-primary-bg: var(--fg-surface-inverse);
+  --fg-action-primary-fg: var(--fg-text-on-inverse);
+  --fg-action-primary-bg-hover: var(--fg-color-neutral-700);
+  --fg-action-soft-bg: var(--fg-surface-accent);
+  --fg-action-soft-fg: var(--fg-text-accent);
+  --fg-action-soft-bg-hover: var(--fg-color-violet-300);
+
+  /* Dados (barras de nota olfativa) */
+  --fg-meter-track: var(--fg-color-neutral-100);
+  --fg-meter-fill: var(--fg-color-violet-700);
+
+  /* ---------------------------------------------------------------------------
+     3. COMPONENTE — só o que não é reutilizável
+     --------------------------------------------------------------------------- */
+  --fg-bubble-user-bg: var(--fg-surface-accent-strong);
+  --fg-bubble-user-fg: var(--fg-text-on-accent);
+  --fg-bubble-assistant-bg: var(--fg-surface-glass);
+  --fg-bubble-assistant-fg: var(--fg-text-primary);
+  --fg-bubble-max-width: 85%;
+
+  --fg-composer-bg: var(--fg-surface-raised);
+  --fg-composer-radius: var(--fg-radius-2xl);
+  --fg-composer-min-height: 6rem;
+  --fg-send-bg: linear-gradient(
+    160deg,
+    var(--fg-color-violet-200) 0%,
+    var(--fg-color-violet-50) 100%
+  );
+  --fg-send-fg: var(--fg-color-violet-700);
+
+  --fg-avatar-assistant: conic-gradient(
+    from 200deg,
+    #3b2c9e,
+    #7d3cc4,
+    #d3418f,
+    #3b6bd6,
+    #3b2c9e
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fg-duration-instant: 0ms;
+    --fg-duration-fast: 0ms;
+    --fg-duration-base: 0ms;
+    --fg-duration-slow: 0ms;
+  }
+}

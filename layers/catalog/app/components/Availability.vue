@@ -6,8 +6,11 @@ const props = withDefaults(defineProps<{
   availability: Availability
   /** compact = curto, para cards e listas · detail = com prazo de envio */
   variant?: 'compact' | 'detail'
+  /** Painel: inscritos na lista de interesse, para "7 de 20". */
+  signups?: number
 }>(), {
   variant: 'compact',
+  signups: undefined,
 })
 
 const icons = {
@@ -17,7 +20,7 @@ const icons = {
   unavailable: 'lucide:ban',
 } as const
 
-const text = computed(() => availabilityText(props.availability, props.variant))
+const text = computed(() => availabilityText(props.availability, props.variant, props.signups))
 </script>
 
 <template>

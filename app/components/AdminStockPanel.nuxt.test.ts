@@ -15,6 +15,8 @@ const until = async (check: () => boolean, timeoutMs = 3000) => {
 let balance = 0
 let lotFactor = 1
 let history: unknown[] = []
+let interestItems: unknown[] = []
+let state: 'ready' | 'interest_list' | null = null
 const posted: Array<{ path: string, body: Record<string, unknown> }> = []
 
 registerEndpoint('/api/admin/products/prd_1', () => ({
@@ -22,10 +24,24 @@ registerEndpoint('/api/admin/products/prd_1', () => ({
   presentations: [{
     id: 'pre_1', kind: 'decant', volumeMl: 5, priceCents: 3900, dispatchDays: 1, interestLotMinimum: null,
     stockQuantity: balance,
-    availability: balance > 0 ? { state: 'ready', dispatchDays: 1, lowStock: balance < 3 } : { state: 'unavailable' },
+    availability: state === 'interest_list' ? { state: 'interest_list', lotMinimum: 20 } : balance > 0 ? { state: 'ready', dispatchDays: 1, lowStock: balance < 3 } : { state: 'unavailable' },
   }],
 }))
 registerEndpoint('/api/admin/presentations/pre_1/stock-history', () => ({ items: history }))
+registerEndpoint('/api/admin/presentations/pre_1/interest', () => ({ items: interestItems }))
+registerEndpoint('/api/admin/presentations/pre_1/supplier-offers', {
+  method: 'POST',
+  handler: async (event) => {
+    const body = await readBody(event)
+    posted.push({ path: 'supplier-offers', body })
+    if (body.leadTimeDays.min > body.leadTimeDays.max) {
+      setResponseStatus(event, 400)
+      return { code: 'validation_error', message: 'O prazo mínimo não pode passar do máximo.' }
+    }
+    setResponseStatus(event, 201)
+    return {}
+  },
+})
 registerEndpoint('/api/admin/presentations/pre_1/lots', {
   method: 'POST',
   handler: async (event) => {
@@ -57,6 +73,8 @@ beforeEach(() => {
   balance = 0
   lotFactor = 1
   history = []
+  interestItems = []
+  state = null
   posted.length = 0
 })
 afterEach(() => {
@@ -158,5 +176,51 @@ describe('AdminStockPanel', () => {
     expect((field(w, 'Ajuste (use − para tirar)').element as HTMLInputElement).value).toBe('-9')
     expect((field(w, 'Motivo').element as HTMLSelectElement).value).toBe('Contagem')
     expect(balanceOf(w)).toBe('2')
+  })
+
+  it('nova oferta de encomenda: custo e preço em centavos, prazo total como digitado', async () => {
+    const w = await open()
+    await button(w, 'Nova oferta de encomenda').trigger('click')
+    await field(w, 'Fornecedor').setValue('Distribuidora Oud')
+    await field(w, 'Custo (R$)').setValue('12,50')
+    await field(w, 'Preço de venda (R$)').setValue('1.299,90')
+    await field(w, 'Prazo total mínimo (dias)').setValue('12')
+    await field(w, 'Prazo total máximo (dias)').setValue('18')
+    await field(w, 'Válida até').setValue('2026-12-30')
+    await w.get('form[aria-label="Nova oferta de encomenda"]').trigger('submit')
+    await until(() => posted.length === 1)
+    expect(posted[0]!.body).toMatchObject({ supplier: 'Distribuidora Oud', costCents: 1250, priceCents: 129990, leadTimeDays: { min: 12, max: 18 } })
+    await until(() => !w.find('form[aria-label="Nova oferta de encomenda"]').exists())
+  })
+
+  it('oferta recusada pela API mostra o motivo e mantém o formulário', async () => {
+    const w = await open()
+    await button(w, 'Nova oferta de encomenda').trigger('click')
+    await field(w, 'Fornecedor').setValue('X')
+    await field(w, 'Custo (R$)').setValue('1')
+    await field(w, 'Preço de venda (R$)').setValue('2')
+    await field(w, 'Prazo total mínimo (dias)').setValue('20')
+    await field(w, 'Prazo total máximo (dias)').setValue('10')
+    await w.get('form[aria-label="Nova oferta de encomenda"]').trigger('submit')
+    await until(() => w.find('.offer__error').exists())
+    expect(w.get('.offer__error').text()).toContain('prazo mínimo')
+    expect((field(w, 'Fornecedor').element as HTMLInputElement).value).toBe('X')
+  })
+
+  it('lista de interesse: selo "N de M", contato mascarado e "Mostrar contatos"', async () => {
+    state = 'interest_list'
+    interestItems = [
+      { id: 'i1', presentationId: 'pre_1', contact: 'ana@exemplo.com', consent: true, createdAt: '2026-12-05T10:00:00.000Z' },
+      { id: 'i2', presentationId: 'pre_1', contact: '(11) 99999-1234', consent: true, createdAt: '2026-12-05T11:00:00.000Z' },
+    ]
+    const w = await open()
+    expect(w.text()).toContain('Lista de interesse · 2 de 20')
+    expect(w.text()).toContain('2 inscritos')
+    expect(w.text()).toContain('a***@exemplo.com')
+    expect(w.text()).not.toContain('ana@exemplo.com')
+
+    await button(w, 'Mostrar contatos').trigger('click')
+    expect(w.text()).toContain('ana@exemplo.com')
+    expect(button(w, 'Exportar CSV')).toBeTruthy()
   })
 })

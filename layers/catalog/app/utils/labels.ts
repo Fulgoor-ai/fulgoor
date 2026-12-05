@@ -80,7 +80,7 @@ export function dayRange(min: number, max: number): string {
  * Texto de disponibilidade em português. `compact` é o curto (cards, listas);
  * `detail` acrescenta prazo de envio. Nunca depende só de cor ou ícone.
  */
-export function availabilityText(availability: Availability, variant: 'compact' | 'detail' = 'compact'): string {
+export function availabilityText(availability: Availability, variant: 'compact' | 'detail' = 'compact', signups?: number): string {
   switch (availability.state) {
     case 'ready': {
       const base = variant === 'detail'
@@ -89,7 +89,9 @@ export function availabilityText(availability: Availability, variant: 'compact' 
       return availability.lowStock ? `${base} · Últimas unidades` : base
     }
     case 'on_order': return `Sob encomenda · chega em ${dayRange(availability.leadTimeDays.min, availability.leadTimeDays.max)}`
-    case 'interest_list': return 'Lista de interesse · sem cobrança'
+    // Com a contagem (painel): "Lista de interesse · 7 de 20". Sem ela (cliente): sem cobrança.
+    case 'interest_list':
+      return signups === undefined ? 'Lista de interesse · sem cobrança' : `Lista de interesse · ${signups} de ${availability.lotMinimum}`
     case 'unavailable': return 'Indisponível'
   }
 }

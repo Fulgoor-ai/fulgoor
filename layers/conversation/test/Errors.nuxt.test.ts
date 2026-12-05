@@ -47,7 +47,8 @@ describe('erros na mensagem', () => {
     const button = w.get('button.message__retry')
     expect(button.text()).toBe('Continuar')
     await button.trigger('click')
-    expect(w.emitted('retry')).toEqual([['a1']])
+    expect(w.emitted('continue')).toEqual([['a1']])
+    expect(w.emitted('retry')).toBeUndefined()
   })
 
   it('falha no envio mantém o texto da pessoa e oferece "Tentar de novo"', async () => {

@@ -120,4 +120,14 @@ describe('CatalogAccords e CatalogOccasion', () => {
     const w = await mountSuspended(Occasion, { props: { occasions: [] } })
     expect(w.find('ul').exists()).toBe(false)
   })
+
+  it('mostra a disponibilidade do perfume; "availability" tem precedência (apresentação escolhida)', async () => {
+    const w = await mountSuspended(ProductCard, { props: { product: summary('khamrah') } })
+    expect(w.get('[data-state]').text()).toContain('Pronta entrega')
+
+    const chosen = await mountSuspended(ProductCard, {
+      props: { product: summary('khamrah'), availability: { state: 'on_order', leadTimeDays: { min: 12, max: 18 }, confirmedUntil: '2026-12-30T00:00:00.000Z' } },
+    })
+    expect(chosen.get('[data-state]').text()).toBe('Sob encomenda · chega em 12 a 18 dias')
+  })
 })

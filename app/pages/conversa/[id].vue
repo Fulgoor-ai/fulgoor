@@ -7,7 +7,7 @@ definePageMeta({ pageTransition: { name: 'fade', mode: 'out-in' } })
 const route = useRoute()
 const id = computed(() => String(route.params.id))
 
-const { conversation, messages, isBusy, send, stop, retry } = useConversation(id)
+const { conversation, messages, isBusy, send, stop, retry, resume } = useConversation(id)
 
 useSeoMeta({ title: () => conversation.value?.title ? `${conversation.value.title} — Fulgoor` : 'Conversa — Fulgoor' })
 
@@ -96,6 +96,7 @@ async function onSubmit(value: string) {
       :messages="messages"
       :scroll-key="id"
       @retry="retry($event)"
+      @continue="resume($event)"
       @stop="stop()"
     />
     <div class="conversa__composer">

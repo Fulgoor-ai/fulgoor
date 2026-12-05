@@ -20,14 +20,18 @@ const parts = computed(() => props.message.parts.flatMap((part, index) => {
     console.warn(`[conversa] parte desconhecida ignorada: "${part.type}"`)
     return []
   }
-  return [{ key: index, component, part }]
+  return [{ key: index, component, part, rich: part.type !== 'text' }]
 }))
+
+const textParts = computed(() => parts.value.filter(p => !p.rich))
+const richParts = computed(() => parts.value.filter(p => p.rich))
 </script>
 
 <template>
   <article
     class="message"
-    :class="[isUser ? 'message--user' : 'message--assistant']"
+    :class="[isUser ? 'message--user' : 'message--assistant', { 'message--rich': richParts.length }]"
+    :data-message-id="message.id"
     :aria-busy="isOpen || undefined"
   >
     <UiAvatar
@@ -41,17 +45,25 @@ const parts = computed(() => props.message.parts.flatMap((part, index) => {
       </h3>
 
       <div
-        v-if="showTyping || parts.length"
+        v-if="showTyping || textParts.length"
         class="message__bubble"
       >
         <ConversationTypingIndicator v-if="showTyping" />
         <component
           :is="item.component"
-          v-for="item in parts"
+          v-for="item in textParts"
           :key="item.key"
           :part="item.part"
         />
       </div>
+
+      <!-- Partes ricas (cards, comparação) não vão na bolha: ocupam a largura da coluna. -->
+      <component
+        :is="item.component"
+        v-for="item in richParts"
+        :key="item.key"
+        :part="item.part"
+      />
 
       <p
         v-if="message.stopped"
@@ -88,6 +100,9 @@ const parts = computed(() => props.message.parts.flatMap((part, index) => {
 <style scoped>
 .message {
   display: flex;
+  width: 100%;
+  max-width: var(--fg-width-thread);
+  margin-inline: auto;
   gap: var(--fg-space-2);
   align-items: flex-start;
   animation: message-in var(--fg-duration-base) var(--fg-ease-enter) both;
@@ -168,6 +183,16 @@ const parts = computed(() => props.message.parts.flatMap((part, index) => {
   background-color: var(--fg-action-soft-bg);
   border: 0;
   border-radius: var(--fg-radius-pill);
+}
+
+/* Com carrossel, a mensagem ganha a largura de partes ricas (desktop). */
+.message--rich {
+  max-width: var(--fg-width-rich);
+}
+
+.message--rich .message__content {
+  flex: 1;
+  max-width: 100%;
 }
 
 /* Entrada: só opacity e transform */

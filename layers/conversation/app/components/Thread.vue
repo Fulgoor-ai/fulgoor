@@ -13,6 +13,8 @@ const emit = defineEmits<{
 const scroller = ref<HTMLElement | null>(null)
 const atEnd = ref(true)
 const hasNew = ref(false)
+/** Mensagem cuja resposta já foi alinhada ao topo: não puxamos mais a rolagem nela. */
+const alignedId = ref<string | null>(null)
 
 const last = computed(() => props.messages.at(-1))
 const isOpen = computed(() => last.value?.status === 'pending' || last.value?.status === 'streaming')
@@ -36,6 +38,16 @@ function scrollToEnd() {
   hasNew.value = false
 }
 
+/** Alinha o topo da mensagem ao topo visível (o texto vem antes dos cards). */
+function alignToStart(id: string) {
+  const el = scroller.value
+  const target = el?.querySelector<HTMLElement>(`[data-message-id="${id}"]`)
+  if (!el || !target) return false
+  el.scrollTop += target.getBoundingClientRect().top - el.getBoundingClientRect().top
+  onScroll()
+  return true
+}
+
 function onScroll() {
   const el = scroller.value
   if (!el) return
@@ -49,6 +61,13 @@ watch(signature, async (_, previous) => {
   // Ao enviar, sempre rola para o fim; senão só segue quem já estava no fim.
   const sent = grew && last.value?.role === 'user'
   await nextTick()
+  const m = last.value
+  if (m && m.id === alignedId.value) return
+  const hasRich = m?.role === 'assistant' && m.parts.some(p => p.type !== 'text')
+  if (hasRich && !sent && atEnd.value && alignToStart(m.id)) {
+    alignedId.value = m.id
+    return
+  }
   if (sent || atEnd.value) scrollToEnd()
   else hasNew.value = true
 }, { flush: 'post' })
@@ -110,7 +129,7 @@ defineExpose({ scrollToEnd })
   display: flex;
   flex-direction: column;
   gap: var(--fg-space-4);
-  max-width: var(--fg-width-thread);
+  max-width: var(--fg-width-rich);
   margin-inline: auto;
 }
 

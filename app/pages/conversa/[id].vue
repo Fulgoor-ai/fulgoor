@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { Suggestion } from '#conversation/types/message'
+
 const route = useRoute()
 const id = computed(() => String(route.params.id))
 
@@ -22,6 +24,21 @@ const composerState = computed(() => {
   return 'idle'
 })
 
+// Só o último turno da IA, depois de completo, oferece sugestões. Ao enviar, somem.
+const suggestions = computed(() => {
+  const last = messages.value.at(-1)
+  if (last?.role !== 'assistant' || last.status !== 'complete') return []
+  return last.parts.flatMap(part => (part.type === 'suggestions' ? part.items : []))
+})
+
+function onSuggestion(suggestion: Suggestion) {
+  if (suggestion.kind === 'action') {
+    // TODO: "Comparar fragrâncias" e outras ações entram com a issue de comparação.
+    return
+  }
+  onSubmit(suggestion.prompt ?? suggestion.label)
+}
+
 async function onSubmit(value: string) {
   const done = send(value)
   // O envio otimista já aconteceu: se há resposta aberta, o texto foi aceito.
@@ -42,6 +59,10 @@ async function onSubmit(value: string) {
       @retry="retry($event)"
     />
     <div class="conversa__composer">
+      <ConversationSuggestions
+        :items="suggestions"
+        @select="onSuggestion"
+      />
       <ConversationComposer
         ref="composer"
         v-model="text"
@@ -66,5 +87,8 @@ async function onSubmit(value: string) {
   max-width: var(--fg-width-thread);
   padding-block: var(--fg-space-2) var(--fg-space-4);
   margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fg-space-2);
 }
 </style>

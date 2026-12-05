@@ -11,6 +11,8 @@ export const kitItemSchema = z.object({
   brand: z.string().min(1),
   name: z.string().min(1),
   image: productImageSchema.nullable(),
+  /** "Por que combina com você": texto da recomendação, se houve. Nunca preço. */
+  reason: z.string().min(1).optional(),
 })
 
 /** Por que um `add` ou `swap` não aconteceu. */

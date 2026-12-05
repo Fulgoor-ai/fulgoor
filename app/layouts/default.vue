@@ -3,6 +3,7 @@ const route = useRoute()
 const router = useRouter()
 
 const menuOpen = ref(false)
+const kit = useKitStore()
 
 // Páginas pedem a seta no lugar do menu com definePageMeta({ header: 'back' }).
 const variant = computed(() => route.meta.header === 'back' ? 'back' : 'default')
@@ -20,10 +21,9 @@ function goBack() {
 
 <template>
   <div class="layout">
-    <!-- A contagem do carrinho é ligada à store do kit na MIR-70. -->
     <AppHeader
       :variant="variant"
-      :cart-count="0"
+      :cart-count="kit.count"
       @menu="menuOpen = true"
       @back="goBack"
     />

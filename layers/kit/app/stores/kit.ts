@@ -9,12 +9,13 @@ import { loadKit, saveKit } from '../utils/kitStorage'
 /** Valor do exemplo do contrato, até a MIR-80 decidir. A cotação do backend passa a mandar. */
 export const DEFAULT_KIT_CAPACITY = 4
 
-const toItem = (product: ProductSummary, presentationId: string): KitItem => ({
+const toItem = (product: ProductSummary, presentationId: string, reason?: string): KitItem => ({
   presentationId,
   slug: product.slug,
   brand: product.brand,
   name: product.name,
   image: product.image,
+  ...(reason ? { reason } : {}),
 })
 
 /** Só pronta entrega e encomenda confirmada podem ser compradas. */
@@ -62,12 +63,12 @@ export const useKitStore = defineStore('kit', () => {
     if (Number.isInteger(value) && value > 0) capacity.value = value
   }
 
-  function add(product: ProductSummary, presentationId: string): KitResult {
+  function add(product: ProductSummary, presentationId: string, reason?: string): KitResult {
     if (has(product.slug)) return { ok: false, reason: 'duplicate' }
     if (isFull.value) return { ok: false, reason: 'full' }
     const checked = check(product, presentationId)
     if (!checked.ok) return checked
-    items.value.push(toItem(product, presentationId))
+    items.value.push(toItem(product, presentationId, reason))
     persist()
     return { ok: true }
   }
@@ -92,11 +93,21 @@ export const useKitStore = defineStore('kit', () => {
     return { ok: true }
   }
 
+  /** Desfazer uma remoção: devolve o item à posição em que estava. */
+  function restore(item: KitItem, index: number): KitResult {
+    hydrate()
+    if (has(item.slug)) return { ok: false, reason: 'duplicate' }
+    if (isFull.value) return { ok: false, reason: 'full' }
+    items.value.splice(Math.min(Math.max(index, 0), items.value.length), 0, item)
+    persist()
+    return { ok: true }
+  }
+
   function clear() {
     hydrate()
     items.value = []
     persist()
   }
 
-  return { items, capacity, hydrated, count, isFull, remaining, has, hydrate, setCapacity, add, remove, swap, clear }
+  return { items, capacity, hydrated, count, isFull, remaining, has, hydrate, setCapacity, add, remove, swap, restore, clear }
 })

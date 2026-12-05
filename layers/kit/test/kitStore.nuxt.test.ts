@@ -109,6 +109,40 @@ describe('useKitStore', () => {
     expect(store.count).toBe(0)
   })
 
+  it('guarda o motivo da recomendação, mas nunca preço', () => {
+    const store = useKitStore()
+    store.add(khamrah, decant('khamrah'), 'Doce e quente, como você pediu')
+    expect(store.items[0]!.reason).toBe('Doce e quente, como você pediu')
+    expect(JSON.stringify(store.items)).not.toMatch(/price|availability/i)
+    const reloaded = (setActivePinia(createPinia()), useKitStore())
+    reloaded.hydrate()
+    expect(reloaded.items[0]!.reason).toBe('Doce e quente, como você pediu')
+  })
+
+  describe('restore (desfazer remoção)', () => {
+    it('devolve o item à posição original', () => {
+      const store = useKitStore()
+      add(store, khamrah)
+      add(store, asad)
+      add(store, hawas)
+      const item = store.items[1]!
+      store.remove('asad')
+      expect(store.restore(item, 1)).toEqual({ ok: true })
+      expect(store.items.map(i => i.slug)).toEqual(['khamrah', 'asad', 'hawas-ice'])
+    })
+
+    it('recusa duplicado e kit cheio', () => {
+      const store = useKitStore()
+      add(store, khamrah)
+      const item = store.items[0]!
+      expect(store.restore(item, 0)).toEqual({ ok: false, reason: 'duplicate' })
+      for (const p of [asad, hawas, yara]) add(store, p)
+      store.remove('khamrah')
+      add(store, amber)
+      expect(store.restore(item, 0)).toEqual({ ok: false, reason: 'full' })
+    })
+  })
+
   describe('swap', () => {
     it('troca na mesma posição', () => {
       const store = useKitStore()

@@ -33,7 +33,7 @@ describe('/perfume/[slug]', () => {
     expect(w.text()).toContain('a partir de')
     expect(w.text().replaceAll('\u00a0', ' ')).toContain('R$ 39,00')
     expect(w.text()).toContain('calda de tâmara')
-    const labels = w.findAll('h2').map(h => h.text())
+    const labels = w.findAll('.section-label').map(h => h.text())
     expect(labels).toEqual(['Notas', 'Acordes', 'Ocasião'])
     expect(w.findAll('[role="meter"]')).toHaveLength(4)
     w.unmount()
@@ -41,7 +41,7 @@ describe('/perfume/[slug]', () => {
 
   it('perfume sem acordes não mostra a seção vazia', async () => {
     const w = await open('yara')
-    expect(w.findAll('h2').map(h => h.text())).toEqual(['Notas', 'Ocasião'])
+    expect(w.findAll('.section-label').map(h => h.text())).toEqual(['Notas', 'Ocasião'])
     w.unmount()
   })
 
@@ -67,6 +67,49 @@ describe('/perfume/[slug]', () => {
   it('a imagem tem proporção fixa 16:9 (sem layout shift)', async () => {
     const w = await open('khamrah')
     expect(w.find('.image--16-9').exists()).toBe(true)
+    w.unmount()
+  })
+})
+
+describe('/perfume/[slug] — adicionar ao kit', () => {
+  const kit = () => {
+    const k = useKitStore()
+    k.items = []
+    k.hydrated = true
+    return k
+  }
+
+  it('um só decant: "Adicionar decante" adiciona direto e avisa', async () => {
+    const k = kit()
+    const w = await open('yara')
+    const button = w.findAll('button').find(b => b.text() === 'Adicionar decante')!
+    await button.trigger('click')
+    expect(k.has('yara')).toBe(true)
+    expect(useToast().toasts.value.map(t => t.message)).toContain('Adicionado ao kit')
+    await flushPromises()
+    expect(w.text()).toContain('No seu kit')
+    w.unmount()
+  })
+
+  it('mais de um decant seria escolhido no seletor; aqui o perfume já no kit mostra "No seu kit"', async () => {
+    const k = kit()
+    const s = exampleProducts.find(p => p.slug === 'khamrah')!
+    k.add({ ...s, image: null, fromPriceCents: 3900, availability: s.presentations[0]!.availability }, s.presentations[0]!.id)
+    const w = await open('khamrah')
+    expect(w.text()).toContain('No seu kit')
+    expect(w.findAll('button').some(b => b.text() === 'Adicionar decante')).toBe(false)
+    w.unmount()
+  })
+
+  it('kit cheio: explica o motivo e oferece "Ver kit"', async () => {
+    const k = kit()
+    for (const slug of ['asad', 'hawas-ice', 'amber-oud-gold', 'oud-for-glory']) {
+      const s = exampleProducts.find(p => p.slug === slug)!
+      k.add({ ...s, image: null, fromPriceCents: 1, availability: s.presentations[0]!.availability }, s.presentations[0]!.id)
+    }
+    const w = await open('khamrah')
+    expect(w.text()).toContain('Seu kit já tem 4 perfumes')
+    expect(w.findAll('a').some(a => a.text() === 'Ver kit' && a.attributes('href') === '/kit')).toBe(true)
     w.unmount()
   })
 })

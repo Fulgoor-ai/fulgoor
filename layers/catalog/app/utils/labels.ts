@@ -1,5 +1,5 @@
 // Textos da UI em português para os valores do contrato (MIR-67). Sem inglês na tela.
-import type { Accord, Occasion } from '#catalog/types/product'
+import type { Accord, Availability, Occasion } from '#catalog/types/product'
 
 export const accordLabels: Record<Accord, string> = {
   warm: 'Quente',
@@ -70,3 +70,13 @@ export const sensoryLabels = {
   intensity: 'Intensidade',
   longevity: 'Fixação',
 } as const
+
+/** Texto curto de disponibilidade. Até a MIR-94 trazer o componente próprio. */
+export function availabilityText(availability: Availability): string {
+  switch (availability.state) {
+    case 'ready': return availability.lowStock ? 'Pronta entrega · últimas unidades' : 'Pronta entrega'
+    case 'on_order': return `Encomenda · chega em ${availability.leadTimeDays.min} a ${availability.leadTimeDays.max} dias`
+    case 'interest_list': return 'Lista de interesse'
+    case 'unavailable': return 'Indisponível'
+  }
+}

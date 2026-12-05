@@ -56,13 +56,13 @@ describe('parts/ProductCarousel', () => {
 
   it('select abre /perfume/[slug]', async () => {
     const w = await mountCarousel(3)
-    await w.findAll('article button')[1]!.trigger('click')
+    await w.findAll('article .product-card__link')[1]!.trigger('click')
     expect(navigateToMock).toHaveBeenCalledWith(`/perfume/${exampleProducts[1]!.slug}`)
   })
 
   it('setas do teclado movem o foco entre os cards', async () => {
     const w = await mountCarousel(3)
-    const buttons = w.findAll('article button').map(b => b.element as HTMLElement)
+    const buttons = w.findAll('article .product-card__link').map(b => b.element as HTMLElement)
     buttons[0]!.focus()
     await w.get('[role="group"]').trigger('keydown', { key: 'ArrowRight' })
     expect(document.activeElement).toBe(buttons[1])

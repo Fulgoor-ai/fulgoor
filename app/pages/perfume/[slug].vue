@@ -14,6 +14,24 @@ useSeoMeta({
   description: () => product.value?.description.slice(0, 160),
 })
 
+const summary = computed(() => product.value ? toProductSummary(product.value) : null)
+
+// Adicionar decante: com um só decant, vai direto; com mais, abre a escolha.
+const kit = useKitStore()
+const { has, isFull, canChoose, add } = useAddToKit()
+const picking = ref(false)
+const decants = computed(() => summary.value?.presentations.filter(p => p.kind === 'decant') ?? [])
+const inKit = computed(() => !!summary.value && has(summary.value.slug))
+const blockedByFull = computed(() => isFull.value && !inKit.value)
+
+function addDecant() {
+  const s = summary.value
+  if (!s || !canChoose(s)) return
+  const [only] = decants.value
+  if (decants.value.length === 1 && only) add(s, only.id)
+  else picking.value = true
+}
+
 const fromCents = computed(() => product.value ? Math.min(...product.value.presentations.map(p => p.priceCents)) : 0)
 const image = computed(() => product.value?.images[0] ?? null)
 </script>
@@ -109,8 +127,48 @@ const image = computed(() => product.value?.images[0] ?? null)
           </p>
         </header>
 
-        <!-- TODO: botão "Adicionar ao kit" entra com a issue de adicionar ao kit (MIR-76). -->
-        <div class="detail__actions" />
+        <div class="detail__actions">
+          <UiButton
+            v-if="inKit"
+            variant="soft"
+            block
+            disabled
+          >
+            <template #leading>
+              <UiIcon
+                name="lucide:check"
+                aria-hidden="true"
+              />
+            </template>
+            No seu kit
+          </UiButton>
+          <template v-else-if="blockedByFull">
+            <p class="detail__full">
+              Seu kit já tem {{ kit.capacity }} perfumes
+            </p>
+            <UiButton
+              to="/kit"
+              variant="soft"
+              block
+            >
+              Ver kit
+            </UiButton>
+          </template>
+          <UiButton
+            v-else
+            block
+            @click="addDecant"
+          >
+            Adicionar decante
+          </UiButton>
+        </div>
+
+        <KitPresentationPicker
+          v-if="summary"
+          v-model:open="picking"
+          :product="summary"
+          @pick="add(summary, $event)"
+        />
 
         <p
           v-if="product.description"
@@ -201,9 +259,16 @@ const image = computed(() => product.value?.images[0] ?? null)
   color: var(--fg-text-secondary);
 }
 
-/* Reserva o lugar do botão do kit para a tela não pular quando ele chegar */
-.detail__actions:empty {
-  display: none;
+.detail__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fg-space-2);
+}
+
+.detail__full {
+  margin: 0;
+  font-size: var(--fg-font-size-sm);
+  color: var(--fg-text-secondary);
 }
 
 .detail__description {

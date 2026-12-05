@@ -67,6 +67,17 @@ máquina nova: `corepack pnpm install` (roda `nuxt prepare`, que gera `.nuxt/`
 
 Nada é commitado com gate vermelho.
 
+## Deploy de QA (Cloudflare Workers)
+
+- URL: https://fulgoor-qa.miraisoft-co.workers.dev (worker `fulgoor-qa`, config em `wrangler.jsonc`)
+- `pnpm deploy:qa` → build com `NITRO_PRESET=cloudflare_module` + `wrangler deploy`.
+  `pnpm build` continua gerando o servidor Node; o preset de Workers só entra nos scripts `:cf`/`:qa`.
+- `pnpm preview:cf` roda o mesmo bundle localmente no workerd. Teste ali antes de publicar.
+- **Imagens:** o provider padrão do `@nuxt/image` (ipx/sharp) **não roda em Workers**.
+  Antes da primeira `<NuxtImg>` em produção, configurar `image.provider` (ex.: `cloudflare`
+  com Image Transformations, ou `none`) e validar no `preview:cf`.
+- Segredos do worker: `wrangler secret put NOME` — nunca em `wrangler.jsonc`.
+
 ## Condição de parada
 
 Se o gate continuar vermelho após 3 tentativas de correção, pare e reporte o

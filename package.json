@@ -6,8 +6,11 @@
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
+    "build:cf": "NITRO_PRESET=cloudflare_module nuxt build",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "preview:cf": "node --run build:cf && wrangler dev",
+    "deploy:qa": "node --run build:cf && wrangler deploy",
     "postinstall": "nuxt prepare",
     "lint": "eslint . && stylelint \"**/*.{css,vue}\" && node scripts/check-boundaries.mjs",
     "lint:fix": "eslint . --fix && stylelint \"**/*.{css,vue}\" --fix",
@@ -39,6 +42,7 @@
     "stylelint-declaration-strict-value": "^1.13.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.3.14",
+    "wrangler": "^4.171.0"
   }
 }

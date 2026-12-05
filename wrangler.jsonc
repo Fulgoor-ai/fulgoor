@@ -1,0 +1,14 @@
+// Deploy de QA na Cloudflare Workers.
+// Build: `pnpm build:cf` (preset cloudflare_module). O `pnpm build` normal continua Node.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fulgoor-qa",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".output/public",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true }
+}

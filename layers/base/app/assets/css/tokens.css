@@ -207,6 +207,10 @@
   --fg-composer-bg: var(--fg-surface-raised);
   --fg-composer-radius: var(--fg-radius-2xl);
   --fg-composer-min-height: 6rem;
+  --fg-composer-shadow-focus: var(--fg-shadow-md), var(--fg-focus-ring); /* anel no contêiner */
+  /* max(): fonte efetiva ≥16px, senão o iOS dá zoom ao focar o campo. */
+  --fg-composer-font-size: max(1rem, var(--fg-font-size-md));
+  --fg-composer-input-max-height: calc(var(--fg-composer-font-size) * var(--fg-line-height-normal) * 5); /* 5 linhas */
   --fg-send-bg: linear-gradient(
     160deg,
     var(--fg-color-violet-200) 0%,

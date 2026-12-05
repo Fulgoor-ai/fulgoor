@@ -214,6 +214,14 @@
   );
   --fg-send-fg: var(--fg-color-violet-700);
 
+  --fg-avatar-size-sm: var(--fg-space-6); /* 24 — ao lado de mensagem */
+  --fg-avatar-size-md: var(--fg-space-8); /* 32 — cabeçalho da conversa */
+
+  /* Selo de contagem do UiIconButton (carrinho no header) */
+  --fg-badge-size: 1.125rem; /* 18 */
+  --fg-badge-bg: var(--fg-surface-inverse);
+  --fg-badge-fg: var(--fg-text-on-inverse);
+
   --fg-avatar-assistant: conic-gradient(
     from 200deg,
     #3b2c9e,

@@ -11,6 +11,8 @@ const toggle = (mood: string) => {
     : [...selectedMoods.value, mood]
 }
 
+const cartCount = ref(2)
+
 const sending = ref(false)
 const send = () => {
   sending.value = true
@@ -132,6 +134,79 @@ const send = () => {
         </NuxtLink>
         <p>O card inteiro é clicável; navegue com Tab para ver o foco.</p>
       </UiCard>
+    </section>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
+        UiIcon e UiIconButton
+      </h2>
+      <div class="showcase__row">
+        <UiIcon name="lucide:sparkles" />
+        <UiIcon
+          name="lucide:check"
+          label="Disponível"
+        />
+      </div>
+      <div class="showcase__row">
+        <UiIconButton
+          label="Abrir menu"
+          icon="lucide:menu"
+        />
+        <UiIconButton
+          label="Voltar para a home"
+          icon="lucide:arrow-left"
+          to="/"
+        />
+        <UiIconButton
+          label="Carrinho"
+          icon="lucide:shopping-bag"
+          :badge="cartCount"
+          @click="cartCount++"
+        />
+        <UiIconButton
+          label="Ver perfume"
+          icon="lucide:arrow-right"
+          variant="soft"
+        />
+        <UiIconButton
+          label="Indisponível"
+          icon="lucide:x"
+          disabled
+        />
+      </div>
+    </section>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
+        UiAvatar
+      </h2>
+      <div class="showcase__row">
+        <UiAvatar size="sm" />
+        <UiAvatar label="Fulgoor" />
+      </div>
+    </section>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
+        UiSectionLabel
+      </h2>
+      <UiSectionLabel as="p">
+        Como funciona
+      </UiSectionLabel>
+      <UiSectionLabel as="p">
+        Notas
+      </UiSectionLabel>
+    </section>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
+        UiPrice
+      </h2>
+      <UiPrice :cents="20000" />
+      <UiPrice
+        :cents="129990"
+        size="lg"
+      />
     </section>
 
     <section class="showcase__section">

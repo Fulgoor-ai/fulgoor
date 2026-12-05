@@ -60,3 +60,31 @@ describe('/conversa/[id]', () => {
     w.unmount()
   })
 })
+
+describe('/conversa/[id] — recomendação', () => {
+  it('3 cards na thread e as sugestões acima do composer; tocar numa sugestão envia e as antigas somem', async () => {
+    const store = useConversationStore()
+    const id = store.create()
+    const w = await mountSuspended(Page, { route: `/conversa/${id}`, attachTo: document.body })
+
+    await w.get('textarea').setValue('algo para o trabalho')
+    await w.get('form').trigger('submit')
+    await until(() => store.get(id)!.messages.at(-1)?.status === 'complete')
+    await flushPromises()
+    await flushPromises()
+
+    const log = w.get('[role="log"]')
+    expect(log.findAll('article article')).toHaveLength(3) // mensagem > card
+    const chips = w.get('[aria-label="Sugestões de resposta"]')
+    expect(log.element.contains(chips.element)).toBe(false) // fora da thread
+    const composer = w.get('form')
+    expect(chips.element.compareDocumentPosition(composer.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy() // acima do composer
+
+    const first = chips.findAll('button')[0]!.text()
+    await chips.findAll('button')[0]!.trigger('click')
+    await flushPromises()
+    expect(w.find('[aria-label="Sugestões de resposta"]').exists()).toBe(false)
+    expect(w.text()).toContain(first)
+    w.unmount()
+  })
+})

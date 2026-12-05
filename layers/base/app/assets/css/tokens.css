@@ -209,6 +209,7 @@
   --fg-bubble-assistant-bg: var(--fg-surface-glass);
   --fg-bubble-assistant-fg: var(--fg-text-primary);
   --fg-bubble-max-width: 85%;
+  --fg-carousel-card-width: 10.5rem; /* 168 — o segundo card aparece cortado no mobile */
 
   --fg-composer-bg: var(--fg-surface-raised);
   --fg-composer-radius: var(--fg-radius-2xl);

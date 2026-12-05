@@ -133,6 +133,28 @@ describe('ConversationThread', () => {
       expect(w.find('.new-messages').exists()).toBe(false)
     })
 
+    it('ao chegar um carrossel, alinha o início da resposta ao topo, não o fim', async () => {
+      const user = text('1', 'user', 'oi')
+      const w = await mountThread([user, text('2', 'assistant', 'Separei algumas', 'streaming')])
+      const el = scroller(w)
+      fakeGeometry(el, { scrollHeight: 2000, clientHeight: 400, scrollTop: 1600 }) // no fim
+      await el.dispatchEvent(new Event('scroll'))
+      // topo do scroller em 0; a resposta começa 300px abaixo do topo visível
+      el.getBoundingClientRect = () => ({ top: 0 }) as DOMRect
+      const target = w.get('[data-message-id="2"]').element as HTMLElement
+      target.getBoundingClientRect = () => ({ top: 300 }) as DOMRect
+
+      const carousel: Message = {
+        ...text('2', 'assistant', 'Separei algumas', 'complete'),
+        parts: [{ type: 'text', text: 'Separei algumas' }, { type: 'suggestions', items: [{ id: 's', label: 'Mais doce' }] }, { type: 'product-carousel', products: [] as never }],
+      }
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      await w.setProps({ messages: [user, carousel] })
+      await flushPromises()
+      expect(el.scrollTop).toBe(1900) // 1600 + 300: início da resposta no topo
+      expect(w.find('.new-messages').exists()).toBe(false)
+    })
+
     it('ao enviar, sempre rola para o fim, mesmo rolada para cima', async () => {
       const w = await mountThread([text('1', 'user', 'oi'), text('2', 'assistant', 'olá')])
       const el = scroller(w)

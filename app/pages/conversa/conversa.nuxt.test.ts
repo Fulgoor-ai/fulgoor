@@ -87,4 +87,25 @@ describe('/conversa/[id] — recomendação', () => {
     expect(w.text()).toContain(first)
     w.unmount()
   })
+
+  it('sem conexão: aviso fixo, envio desabilitado e texto preservado; ao voltar, o aviso some', async () => {
+    const store = useConversationStore()
+    const id = store.create()
+    const w = await mountSuspended(Page, { route: `/conversa/${id}`, attachTo: document.body })
+    expect(w.text()).not.toContain('Sem conexão')
+
+    window.dispatchEvent(new Event('offline'))
+    await flushPromises()
+    expect(w.text()).toContain('Sem conexão')
+    await w.get('textarea').setValue('algo doce')
+    expect(w.get('button[type="submit"]').attributes('disabled')).toBeDefined()
+    await w.get('form').trigger('submit')
+    expect(store.get(id)!.messages).toHaveLength(0)
+    expect((w.get('textarea').element as HTMLTextAreaElement).value).toBe('algo doce')
+
+    window.dispatchEvent(new Event('online'))
+    await flushPromises()
+    expect(w.text()).not.toContain('Sem conexão')
+    expect(w.get('button[type="submit"]').attributes('disabled')).toBeUndefined()
+  })
 })

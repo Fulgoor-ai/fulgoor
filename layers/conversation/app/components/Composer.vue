@@ -12,6 +12,8 @@
 const props = withDefaults(defineProps<{
   /** idle = pronto · sending = aguardando o servidor · streaming = resposta chegando */
   state?: 'idle' | 'sending' | 'streaming'
+  /** Envio indisponível (ex.: sem conexão). O texto continua editável e preservado. */
+  disabled?: boolean
   /** Nome acessível do campo. */
   label?: string
   /** Exemplos usados como placeholder; alternam a cada envio. */
@@ -41,7 +43,7 @@ const placeholderIndex = ref(0)
 const placeholder = computed(() => props.placeholders[placeholderIndex.value % props.placeholders.length] ?? '')
 
 const trimmed = computed(() => text.value.trim())
-const canSend = computed(() => props.state === 'idle' && trimmed.value.length > 0)
+const canSend = computed(() => !props.disabled && props.state === 'idle' && trimmed.value.length > 0)
 
 function submit() {
   if (!canSend.value) return

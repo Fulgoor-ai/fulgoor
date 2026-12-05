@@ -7,10 +7,16 @@ const props = defineProps<{ message: Message }>()
 const emit = defineEmits<{
   /** A pessoa pediu para tentar de novo a partir desta mensagem. */
   retry: [messageId: string]
+  /** A pessoa desistiu de esperar a resposta lenta. */
+  stop: []
 }>()
 
 const isUser = computed(() => props.message.role === 'user')
 const isOpen = computed(() => props.message.status === 'pending' || props.message.status === 'streaming')
+// Resposta que parou no meio oferece "Continuar"; falha sem nada recebido, "Tentar de novo".
+const retryLabel = computed(() =>
+  !isUser.value && props.message.parts.length ? 'Continuar' : 'Tentar de novo',
+)
 const showTyping = computed(() => props.message.status === 'pending' && props.message.parts.length === 0)
 
 // Tipo que esta versão não conhece (backend mais novo): some em silêncio, a thread segue.
@@ -48,7 +54,10 @@ const richParts = computed(() => parts.value.filter(p => p.rich))
         v-if="showTyping || textParts.length"
         class="message__bubble"
       >
-        <ConversationTypingIndicator v-if="showTyping" />
+        <ConversationTypingIndicator
+          v-if="showTyping"
+          @stop="emit('stop')"
+        />
         <component
           :is="item.component"
           v-for="item in textParts"
@@ -90,7 +99,7 @@ const richParts = computed(() => parts.value.filter(p => p.rich))
             name="lucide:rotate-cw"
             aria-hidden="true"
           />
-          Tentar de novo
+          {{ retryLabel }}
         </button>
       </div>
     </div>

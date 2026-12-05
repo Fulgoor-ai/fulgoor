@@ -84,8 +84,8 @@ Vitrine para revisão visual: rota `/ui` (`app/pages/ui.vue`) — adicione cada 
 | `UiCard` ✅ | `surface: glass \| raised \| sunken`, `padding: none\|sm\|md\|lg`, `as`, `interactive` (+ `.stretched-link`) |
 | `UiMeter` ✅ | Barra de nota (Doçura etc.). `value 0–1`, `label`, `hideLabel`, `valueText`; `role="meter"` |
 | `UiAvatar` ✅ | `variant: assistant` (orbe gradiente), `size: sm (24) \| md (32)`. Decorativo salvo com `label` |
-| `UiImage` | Wrapper de `<NuxtImg>` com raio, aspect-ratio fixo e skeleton |
-| `UiSkeleton` | Shimmer respeitando reduced-motion |
+| `UiImage` ✅ | Wrapper de `<NuxtImg>`: `src` (`null` → fallback), `alt` obrigatório (`''` = decorativa), `ratio: 1/1 \| 4/3 \| 16/9` obrigatório, `radius`, `sizes`, `priority` (eager). Skeleton enquanto carrega, fallback em erro. Nunca use `<NuxtImg>` direto |
+| `UiSkeleton` ✅ | `shape: rect \| text \| circle`; tamanho vem do pai. `aria-hidden` (o contêiner marca `aria-busy`). Para em reduced-motion |
 | `UiPrice` ✅ | `cents` inteiro → BRL via `formatCurrency`. `size: md \| lg`. Fracionado não renderiza (erro no console). Nunca formatar preço na mão |
 | `UiSectionLabel` ✅ | “COMO FUNCIONA”, “NOTAS”, “OCASIÃO”. `as: h2 \| h3 \| p` |
 | `UiIcon` ✅ | Wrapper de `<Icon>` (`@nuxt/icon`, set **Lucide** apenas: `name` tipado `lucide:*`). Decorativo por padrão (`aria-hidden`); com `label` vira `role="img"` |

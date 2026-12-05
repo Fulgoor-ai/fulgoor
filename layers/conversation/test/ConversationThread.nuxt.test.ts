@@ -48,7 +48,7 @@ describe('ConversationThread', () => {
     const w = await mountThread([text('1', 'user', 'oi'), text('2', 'assistant', 'olá!')])
     const log = w.get('[role="log"]')
     expect(log.attributes('aria-live')).toBe('polite')
-    expect(w.findAll('article h3').map(h => h.text())).toEqual(['Você disse', 'Fulgoor'])
+    expect(w.findAll('article h2').map(h => h.text())).toEqual(['Você disse', 'Fulgoor'])
     expect(w.text()).toContain('olá!')
   })
 
@@ -165,5 +165,29 @@ describe('ConversationThread', () => {
       await flushPromises()
       expect(el.scrollTop).toBe(1000)
     })
+  })
+})
+
+describe('thread longa', () => {
+  const many = (n: number): Message[] =>
+    Array.from({ length: n }, (_, i) => text(`m${i}`, i % 2 ? 'assistant' : 'user', `mensagem ${i}`))
+
+  it('com 60 mensagens, os turnos antigos ficam recolhidos e dá para mostrar', async () => {
+    const w = await mountThread(many(60))
+    expect(w.findAll('article')).toHaveLength(50)
+    expect(w.text()).not.toContain('mensagem 0 ')
+    const older = w.get('button.thread__older')
+    expect(older.text()).toBe('Mostrar 10 mensagens anteriores')
+
+    await older.trigger('click')
+    await flushPromises()
+    expect(w.findAll('article')).toHaveLength(60)
+    expect(w.find('button.thread__older').exists()).toBe(false)
+  })
+
+  it('até 50 mensagens não recolhe nada', async () => {
+    const w = await mountThread(many(50))
+    expect(w.findAll('article')).toHaveLength(50)
+    expect(w.find('button.thread__older').exists()).toBe(false)
   })
 })

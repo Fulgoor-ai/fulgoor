@@ -54,6 +54,6 @@ const text = computed(() => availabilityText(props.availability, props.variant))
 }
 
 .availability--unavailable {
-  color: var(--fg-text-muted);
+  color: var(--fg-text-secondary);
 }
 </style>

@@ -37,6 +37,7 @@ const image = computed(() => props.product.image)
     interactive
     class="product-card"
     :class="`product-card--${variant}`"
+    :data-focus-return="`product:${product.slug}`"
   >
     <UiImage
       :src="image?.url ?? null"

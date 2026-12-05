@@ -10,7 +10,7 @@ const props = defineProps<{
   label: string
 }>()
 
-const { stock, history, loadError, refresh, receiveLot, adjust } = useStock(() => props.productId, () => props.presentationId)
+const { stock, history, interest, loadError, refresh, receiveLot, adjust, addOffer } = useStock(() => props.productId, () => props.presentationId)
 await refresh()
 
 const reasons = [
@@ -22,7 +22,7 @@ const reasons = [
 ]
 
 const today = () => new Date().toISOString().slice(0, 10)
-const mode = ref<'none' | 'lot' | 'adjust'>('none')
+const mode = ref<'none' | 'lot' | 'adjust' | 'offer'>('none')
 const busy = ref(false)
 
 // Receber lote
@@ -77,6 +77,23 @@ async function saveAdjust() {
   mode.value = 'none'
 }
 
+// Nova oferta de encomenda
+const offerErrors = ref<Record<string, string>>({})
+const toast = useToast()
+
+async function saveOffer(offer: Parameters<typeof addOffer>[0]) {
+  busy.value = true
+  offerErrors.value = {}
+  const error = await addOffer(offer)
+  busy.value = false
+  if (error) {
+    offerErrors.value = Object.keys(error.fields).length ? error.fields : { form: error.message }
+    return
+  }
+  toast.show({ message: 'Oferta de encomenda salva' })
+  mode.value = 'none'
+}
+
 const date = (iso: string) => new Date(iso).toLocaleDateString('pt-BR')
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n))
 </script>
@@ -111,6 +128,7 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n))
     >
       <CatalogAvailability
         :availability="stock.availability"
+        :signups="stock.availability.state === 'interest_list' ? interest.length : undefined"
         variant="detail"
       />
       <p class="stock__balance">
@@ -135,7 +153,22 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n))
       >
         Ajustar estoque
       </UiButton>
+      <UiButton
+        variant="soft"
+        size="sm"
+        :aria-expanded="mode === 'offer'"
+        @click="mode = mode === 'offer' ? 'none' : 'offer'"
+      >
+        Nova oferta de encomenda
+      </UiButton>
     </div>
+
+    <AdminOfferForm
+      v-if="mode === 'offer'"
+      :errors="offerErrors"
+      :busy="busy"
+      @submit="saveOffer"
+    />
 
     <form
       v-if="mode === 'lot'"
@@ -269,6 +302,12 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n))
       :text="`Receber ${lot.quantity || '?'} un. a R$ ${lot.cost || '?'} cada. Um lote gravado não pode ser editado.`"
       confirm-label="Gravar lote"
       @confirm="saveLot"
+    />
+
+    <AdminInterestList
+      v-if="stock?.availability.state === 'interest_list' || interest.length"
+      :items="interest"
+      :filename="`interesse-${presentationId}`"
     />
 
     <h3 class="stock__history-title">

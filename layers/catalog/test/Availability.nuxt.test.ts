@@ -29,6 +29,11 @@ describe('CatalogAvailability', () => {
     expect(await show({ state: 'unavailable' })).toBe('Indisponível')
   })
 
+  it('painel: lista de interesse com a contagem "7 de 20"', async () => {
+    const w = await mountSuspended(Availability_, { props: { availability: { state: 'interest_list', lotMinimum: 20 }, variant: 'detail', signups: 7 } })
+    expect(w.text()).toBe('Lista de interesse · 7 de 20')
+  })
+
   it('o estado vem por texto; o ícone é decorativo', async () => {
     const w = await mountSuspended(Availability_, { props: { availability: { state: 'unavailable' } } })
     expect(w.find('[aria-hidden="true"]').exists()).toBe(true)

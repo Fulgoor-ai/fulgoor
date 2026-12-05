@@ -11,6 +11,22 @@ const toggle = (mood: string) => {
     : [...selectedMoods.value, mood]
 }
 
+const cartCount = ref(2)
+
+// Simula o ciclo do composer: sending → streaming → idle, e o pai limpa o texto.
+const draft = ref('')
+const composerState = ref<'idle' | 'sending' | 'streaming'>('idle')
+let composerTimer: ReturnType<typeof setTimeout> | undefined
+const fakeSend = () => {
+  composerState.value = 'sending'
+  composerTimer = setTimeout(() => {
+    draft.value = ''
+    composerState.value = 'streaming'
+    composerTimer = setTimeout(() => (composerState.value = 'idle'), 3000)
+  }, 800)
+}
+onBeforeUnmount(() => clearTimeout(composerTimer))
+
 const sending = ref(false)
 const send = () => {
   sending.value = true
@@ -136,6 +152,149 @@ const send = () => {
 
     <section class="showcase__section">
       <h2 class="showcase__label">
+        UiIcon e UiIconButton
+      </h2>
+      <div class="showcase__row">
+        <UiIcon name="lucide:sparkles" />
+        <UiIcon
+          name="lucide:check"
+          label="Disponível"
+        />
+      </div>
+      <div class="showcase__row">
+        <UiIconButton
+          label="Abrir menu"
+          icon="lucide:menu"
+        />
+        <UiIconButton
+          label="Voltar para a home"
+          icon="lucide:arrow-left"
+          to="/"
+        />
+        <UiIconButton
+          label="Carrinho"
+          icon="lucide:shopping-bag"
+          :badge="cartCount"
+          @click="cartCount++"
+        />
+        <UiIconButton
+          label="Ver perfume"
+          icon="lucide:arrow-right"
+          variant="soft"
+        />
+        <UiIconButton
+          label="Indisponível"
+          icon="lucide:x"
+          disabled
+        />
+      </div>
+    </section>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
+        UiAvatar
+      </h2>
+      <div class="showcase__row">
+        <UiAvatar size="sm" />
+        <UiAvatar label="Fulgoor" />
+      </div>
+    </section>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
+        UiSectionLabel
+      </h2>
+      <UiSectionLabel as="p">
+        Como funciona
+      </UiSectionLabel>
+      <UiSectionLabel as="p">
+        Notas
+      </UiSectionLabel>
+    </section>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
+        UiPrice
+      </h2>
+      <UiPrice :cents="20000" />
+      <UiPrice
+        :cents="129990"
+        size="lg"
+      />
+    </section>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
+        UiImage e UiSkeleton
+      </h2>
+      <div class="showcase__grid">
+        <UiImage
+          src="/amostras/frasco.svg"
+          alt="Frasco de perfume ilustrado"
+          ratio="1/1"
+          sizes="160px"
+        />
+        <UiImage
+          :src="null"
+          alt="Perfume sem foto"
+          ratio="1/1"
+        />
+        <UiImage
+          src="/amostras/nao-existe.webp"
+          alt="Foto que falhou ao carregar"
+          ratio="1/1"
+        />
+      </div>
+      <UiImage
+        src="/amostras/frasco.svg"
+        alt=""
+        ratio="16/9"
+        radius="lg"
+      />
+      <div class="showcase__skeletons">
+        <UiSkeleton
+          shape="circle"
+          class="showcase__skeleton-avatar"
+        />
+        <UiSkeleton shape="text" />
+        <UiSkeleton
+          shape="text"
+          class="showcase__skeleton-short"
+        />
+        <div class="showcase__skeleton-box">
+          <UiSkeleton />
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
+        ConversationComposer
+      </h2>
+      <p class="showcase__hint">
+        Pronto (envie para alternar o placeholder; no desktop, Enter envia):
+      </p>
+      <ConversationComposer
+        v-model="draft"
+        :state="composerState"
+        @submit="fakeSend"
+        @stop="composerState = 'idle'"
+      />
+      <p class="showcase__hint">
+        Enviando:
+      </p>
+      <ConversationComposer
+        model-value="Quero algo doce para a noite"
+        state="sending"
+      />
+      <p class="showcase__hint">
+        Recebendo resposta (Parar ou Esc):
+      </p>
+      <ConversationComposer state="streaming" />
+    </section>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
         UiMeter
       </h2>
       <UiMeter
@@ -186,6 +345,37 @@ const send = () => {
   display: flex;
   flex-wrap: wrap;
   gap: var(--fg-space-2);
+}
+
+.showcase__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--fg-space-2);
+}
+
+.showcase__skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fg-space-2);
+}
+
+.showcase__skeleton-avatar {
+  width: var(--fg-avatar-size-md);
+}
+
+.showcase__skeleton-short {
+  width: 60%;
+}
+
+.showcase__skeleton-box {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--fg-radius-md);
+}
+
+.showcase__hint {
+  font-size: var(--fg-font-size-sm);
+  color: var(--fg-text-secondary);
 }
 
 .showcase__card-link {

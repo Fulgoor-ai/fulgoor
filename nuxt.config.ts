@@ -52,4 +52,11 @@ export default defineNuxtConfig({
   icon: {
     serverBundle: { collections: ['lucide'] },
   },
+
+  // O provider padrão (ipx + sharp) não roda em Cloudflare Workers.
+  // `none` serve a imagem como está, sem redimensionar. Trocar por
+  // `cloudflare` quando houver Image Transformations na zona. Ver AGENTS.md.
+  image: {
+    provider: 'none',
+  },
 })

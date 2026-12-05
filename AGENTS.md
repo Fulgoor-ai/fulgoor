@@ -95,8 +95,11 @@ achados.
   `pnpm build` continua gerando o servidor Node; o preset de Workers só entra nos scripts `:cf`/`:qa`.
 - `pnpm preview:cf` roda o mesmo bundle localmente no workerd. Teste ali antes de publicar.
 - **Imagens:** o provider padrão do `@nuxt/image` (ipx/sharp) **não roda em Workers**.
-  Antes da primeira `<NuxtImg>` em produção, configurar `image.provider` (ex.: `cloudflare`
-  com Image Transformations, ou `none`) e validar no `preview:cf`.
+  Hoje `image.provider` é `none` (`nuxt.config.ts`): a imagem é servida como está, sem
+  redimensionar nem converter formato. Por isso, suba fotos já otimizadas (WebP, ~800px).
+  Para trocar, ative Image Transformations na zona da Cloudflare, mude para
+  `provider: 'cloudflare'` (com `cloudflare.baseURL`) e valide no `preview:cf`.
+  Use sempre `<UiImage>`, nunca `<NuxtImg>` direto.
 - Segredos do worker: `wrangler secret put NOME` — nunca em `wrangler.jsonc`.
 
 ## Condição de parada

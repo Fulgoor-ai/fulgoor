@@ -207,12 +207,34 @@
   --fg-composer-bg: var(--fg-surface-raised);
   --fg-composer-radius: var(--fg-radius-2xl);
   --fg-composer-min-height: 6rem;
+  --fg-composer-shadow-focus: var(--fg-shadow-md), var(--fg-focus-ring); /* anel no contêiner */
+  /* max(): fonte efetiva ≥16px, senão o iOS dá zoom ao focar o campo. */
+  --fg-composer-font-size: max(1rem, var(--fg-font-size-md));
+  --fg-composer-input-max-height: calc(var(--fg-composer-font-size) * var(--fg-line-height-normal) * 5); /* 5 linhas */
   --fg-send-bg: linear-gradient(
     160deg,
     var(--fg-color-violet-200) 0%,
     var(--fg-color-violet-50) 100%
   );
   --fg-send-fg: var(--fg-color-violet-700);
+
+  --fg-avatar-size-sm: var(--fg-space-6); /* 24 — ao lado de mensagem */
+  --fg-avatar-size-md: var(--fg-space-8); /* 32 — cabeçalho da conversa */
+
+  /* Selo de contagem do UiIconButton (carrinho no header) */
+  --fg-badge-size: 1.125rem; /* 18 */
+  --fg-badge-bg: var(--fg-surface-inverse);
+  --fg-badge-fg: var(--fg-text-on-inverse);
+
+  /* Carregamento (UiSkeleton). A duração herda o zero do prefers-reduced-motion. */
+  --fg-skeleton-base: var(--fg-surface-sunken);
+  --fg-skeleton-shimmer: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--fg-surface-raised) 50%,
+    transparent 100%
+  );
+  --fg-skeleton-duration: calc(var(--fg-duration-slow) * 4);
 
   --fg-avatar-assistant: conic-gradient(
     from 200deg,

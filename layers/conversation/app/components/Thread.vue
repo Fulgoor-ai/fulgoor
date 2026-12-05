@@ -14,6 +14,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   retry: [messageId: string]
+  continue: [messageId: string]
   stop: []
 }>()
 
@@ -129,6 +130,7 @@ defineExpose({ scrollToEnd })
           :key="message.id"
           :message="message"
           @retry="emit('retry', $event)"
+          @continue="emit('continue', $event)"
           @stop="emit('stop')"
         />
       </div>

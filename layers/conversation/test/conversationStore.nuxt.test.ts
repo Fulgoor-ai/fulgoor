@@ -128,6 +128,34 @@ describe('useConversationStore', () => {
     expect(messages[1]!.id).not.toBe(failed.id)
   })
 
+  it('resume: segue do ponto em que parou, emenda o texto e mantém o que já chegou', async () => {
+    const store = useConversationStore()
+    const id = store.create()
+    await store.send(id, 'perfume para um jantar', { scenario: 'error_midway' })
+    const failed = store.get(id)!.messages[1]!
+    const partial = (failed.parts[0] as { text: string }).text
+
+    expect(await store.resume(id, failed.id)).toEqual({ ok: true })
+    const messages = store.get(id)!.messages
+    expect(messages).toHaveLength(2) // sem nova bolha e sem nova mensagem da pessoa
+    const msg = messages[1]!
+    expect(msg.id).toBe(failed.id)
+    expect(msg.status).toBe('complete')
+    expect(msg.error).toBeUndefined()
+    const first = msg.parts[0] as { type: string, text: string }
+    expect(first.text.startsWith(partial)).toBe(true)
+    expect(first.text.length).toBeGreaterThan(partial.length)
+    expect(msg.parts.map(p => p.type)).toEqual(['text', 'suggestions'])
+  })
+
+  it('resume só vale para resposta da IA com erro e parte recebida', async () => {
+    const store = useConversationStore()
+    const id = store.create()
+    await store.send(id, 'x', { scenario: 'recommendation' })
+    const ok = store.get(id)!.messages[1]!
+    expect(await store.resume(id, ok.id)).toEqual({ ok: false, reason: 'not_found' })
+  })
+
   it('falha de rede no envio: a mensagem da pessoa fica com erro e o texto, preservado', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockImplementation(server.fetch))
     const store = useConversationStore()

@@ -7,6 +7,8 @@ const props = defineProps<{ message: Message }>()
 const emit = defineEmits<{
   /** A pessoa pediu para tentar de novo a partir desta mensagem. */
   retry: [messageId: string]
+  /** Seguir do ponto em que a resposta parou. */
+  continue: [messageId: string]
   /** A pessoa desistiu de esperar a resposta lenta. */
   stop: []
 }>()
@@ -14,9 +16,13 @@ const emit = defineEmits<{
 const isUser = computed(() => props.message.role === 'user')
 const isOpen = computed(() => props.message.status === 'pending' || props.message.status === 'streaming')
 // Resposta que parou no meio oferece "Continuar"; falha sem nada recebido, "Tentar de novo".
-const retryLabel = computed(() =>
-  !isUser.value && props.message.parts.length ? 'Continuar' : 'Tentar de novo',
-)
+const canContinue = computed(() => !isUser.value && props.message.parts.length > 0)
+const retryLabel = computed(() => (canContinue.value ? 'Continuar' : 'Tentar de novo'))
+
+function onRetry() {
+  if (canContinue.value) emit('continue', props.message.id)
+  else emit('retry', props.message.id)
+}
 const showTyping = computed(() => props.message.status === 'pending' && props.message.parts.length === 0)
 
 // Tipo que esta versão não conhece (backend mais novo): some em silêncio, a thread segue.
@@ -93,7 +99,7 @@ const richParts = computed(() => parts.value.filter(p => p.rich))
           v-if="message.error.retryable"
           type="button"
           class="message__retry"
-          @click="emit('retry', message.id)"
+          @click="onRetry"
         >
           <UiIcon
             name="lucide:rotate-cw"

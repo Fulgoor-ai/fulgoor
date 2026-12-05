@@ -83,11 +83,22 @@ export const useConversationStore = defineStore('conversation', () => {
     controllers.get(id)?.abort()
   }
 
-  async function respond(conversationId: string, userMessageId: string, options: SendOptions) {
+  /**
+   * Responde à mensagem da pessoa. Com `resumeId`, continua uma resposta interrompida:
+   * mantém o que já chegou e emenda o resto (o primeiro texto novo continua o último texto).
+   */
+  async function respond(conversationId: string, userMessageId: string, options: SendOptions, resumeId?: string) {
     const conversation = get(conversationId)!
     const at = nowIso()
-    const assistantId = newId('msg')
-    conversation.messages.push({ id: assistantId, role: 'assistant', status: 'pending', parts: [], createdAt: at })
+    const assistantId = resumeId ?? newId('msg')
+    if (resumeId) {
+      const existing = conversation.messages.find(m => m.id === resumeId)!
+      existing.status = 'streaming'
+      delete existing.error
+    }
+    else {
+      conversation.messages.push({ id: assistantId, role: 'assistant', status: 'pending', parts: [], createdAt: at })
+    }
     conversation.updatedAt = at
     persist()
 
@@ -96,12 +107,21 @@ export const useConversationStore = defineStore('conversation', () => {
     const userMessage = () => get(conversationId)?.messages.find(m => m.id === userMessageId)
 
     const userIndex = conversation.messages.findIndex(m => m.id === userMessageId)
-    const history = conversation.messages
+    const past = conversation.messages
       .slice(0, userIndex)
       .filter(m => m.status === 'complete')
       .map(m => ({ role: m.role, text: textOf(m) }))
-      .filter(h => h.text)
-      .slice(-HISTORY_MAX)
+    // Continuação: a pergunta e o trecho que já chegou entram no contexto.
+    const resumed = resumeId ? conversation.messages.find(m => m.id === resumeId) : undefined
+    const history = [
+      ...past,
+      ...(resumed ? [{ role: 'user' as const, text: textOf(conversation.messages[userIndex]!) }, { role: 'assistant' as const, text: textOf(resumed) }] : []),
+    ].filter(h => h.text).slice(-HISTORY_MAX)
+
+    // Onde caem os eventos: depois do que já existe; o primeiro texto emenda no último texto.
+    const base = resumed?.parts.length ?? 0
+    const mergeFirst = resumed?.parts.at(-1)?.type === 'text'
+    const target = (index: number) => base + index - (mergeFirst ? 1 : 0)
 
     // Texto chega em lote por frame, não a cada token.
     const pending = new Map<number, string>()
@@ -142,12 +162,15 @@ export const useConversationStore = defineStore('conversation', () => {
           break
         case 'part-start':
           msg.status = 'streaming'
-          msg.parts[event.index] = event.part
+          if (resumed && mergeFirst && event.index === 0 && event.part.type === 'text') break
+          msg.parts[target(event.index)] = event.part
           break
-        case 'text-delta':
-          pending.set(event.index, (pending.get(event.index) ?? '') + event.delta)
+        case 'text-delta': {
+          const at = target(event.index)
+          pending.set(at, (pending.get(at) ?? '') + event.delta)
           schedule()
           break
+        }
         case 'part-complete':
           flush()
           break
@@ -164,7 +187,7 @@ export const useConversationStore = defineStore('conversation', () => {
 
     const controller = new AbortController()
     controllers.set(conversationId, controller)
-    const text = textOf(userMessage()!)
+    const text = resumed ? 'Continue de onde parou.' : textOf(userMessage()!)
 
     try {
       await stream({ conversationId, text, history, signal: controller.signal, onEvent: apply, scenario: options.scenario })
@@ -255,7 +278,25 @@ export const useConversationStore = defineStore('conversation', () => {
     return { ok: true }
   }
 
-  return { conversations, hydrated, list, get, isBusy, hydrate, create, remove, send, stop, retry }
+  /** Continua uma resposta interrompida do ponto em que parou, sem apagar o que já chegou. */
+  async function resume(conversationId: string, messageId: string, options: SendOptions = {}): Promise<SendResult> {
+    const conversation = get(conversationId)
+    if (!conversation) return { ok: false, reason: 'not_found' }
+    if (isBusy(conversationId)) return { ok: false, reason: 'busy' }
+
+    const index = conversation.messages.findIndex(m => m.id === messageId)
+    const message = conversation.messages[index]
+    if (!message || message.role !== 'assistant' || message.status !== 'error' || !message.parts.length) {
+      return { ok: false, reason: 'not_found' }
+    }
+    const user = conversation.messages.slice(0, index).findLast(m => m.role === 'user')
+    if (!user) return { ok: false, reason: 'not_found' }
+
+    await respond(conversationId, user.id, options, messageId)
+    return { ok: true }
+  }
+
+  return { conversations, hydrated, list, get, isBusy, hydrate, create, remove, send, stop, retry, resume }
 })
 
 function toKnownCode(code: string): MessageError['code'] {

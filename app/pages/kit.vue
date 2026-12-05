@@ -25,6 +25,9 @@ const { data: products, status } = useAsyncData<Record<string, Product | null>>(
 // O servidor e a primeira pintura renderizam o kit vazio: só decidimos "vazio" depois de hidratar.
 const loading = computed(() => !kit.hydrated)
 const isEmpty = computed(() => kit.hydrated && kit.count === 0)
+// Disponibilidade da apresentação que a pessoa escolheu, não a melhor do perfume.
+const availabilityOf = (item: KitItem) =>
+  products.value[item.slug]?.presentations.find(p => p.id === item.presentationId)?.availability
 const summaryOf = (item: KitItem) => {
   const product = products.value[item.slug]
   return product ? toProductSummary(product) : null
@@ -105,6 +108,7 @@ const open = (slug: string) => navigateTo(`/perfume/${slug}`)
             :product="summaryOf(item)!"
             variant="recommendation"
             :reason="item.reason"
+            :availability="availabilityOf(item)"
             @select="open(item.slug)"
           >
             <template #actions>

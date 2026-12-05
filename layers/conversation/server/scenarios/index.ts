@@ -15,6 +15,7 @@ export const scenarioIds = [
   'fast_delivery',
   'sold_out',
   'no_match',
+  'continuation',
 ] as const
 
 export type ScenarioId = (typeof scenarioIds)[number]
@@ -84,6 +85,11 @@ const scenarios: Record<ScenarioId, Step[]> = {
     part({ type: 'product-carousel', products: [products.khamrah, products.amber] }),
     chips('Me avise quando voltar', 'Qual é o mais parecido?'),
   ],
+  // Segue a frase cortada de `error_midway`: o primeiro trecho de texto emenda no anterior.
+  continuation: [
+    text(' o Khamrah: tâmara, canela e baunilha, um perfume que envolve e dura a noite toda.'),
+    chips('Quero o Khamrah no kit', 'Ver outras opções'),
+  ],
   no_match: [
     text('Ainda não temos no catálogo nada com esse perfil. Prefiro não indicar algo que não combina com você.'),
     chips('Me mostra o mais próximo', 'Começar de novo'),
@@ -91,6 +97,7 @@ const scenarios: Record<ScenarioId, Step[]> = {
 }
 
 const keywordRules: Array<[RegExp, ScenarioId]> = [
+  [/^continue de onde parou/i, 'continuation'],
   [/\b(oi|olá|ola|começar|não sei|nao sei)\b/i, 'first_visit'],
   [/compar/i, 'comparison'],
   [/esgotad|bade.?e/i, 'sold_out'],

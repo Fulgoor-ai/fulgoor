@@ -132,7 +132,10 @@
      LAYOUT / Z-INDEX
      --------------------------------------------------------------------------- */
   --fg-header-height: 3.5rem; /* 56 */
-  --fg-content-max: 40rem; /* 640 — coluna de conversa em telas largas */
+  --fg-width-thread: 45rem; /* 720 — coluna da conversa (MIR-58) */
+  --fg-width-rich: 60rem; /* 960 — respostas ricas (carrossel, comparação) */
+  --fg-width-page: 70rem; /* 1120 — detalhe e kit no desktop */
+  --fg-content-max: var(--fg-width-thread); /* legado: use --fg-width-thread */
   --fg-gutter: var(--fg-space-4);
   --fg-tap-target: 2.75rem; /* 44 — mínimo de alvo de toque */
   --fg-safe-bottom: env(safe-area-inset-bottom, 0px);

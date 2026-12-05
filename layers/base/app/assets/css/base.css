@@ -64,7 +64,7 @@ button {
 }
 
 /* Card inteiro clicável: a ação principal cobre o card (ver UiCard interactive).
-   Ações secundárias precisam de position: relative + z-index: 1. */
+   Ações secundárias precisam de position: relative + z-index: var(--fg-z-above-link). */
 .stretched-link::after {
   position: absolute;
   inset: 0;

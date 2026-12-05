@@ -215,7 +215,7 @@ const send = () => {
       </h2>
       <div class="showcase__grid">
         <UiImage
-          src="/ui/amostra-frasco.svg"
+          src="/amostras/frasco.svg"
           alt="Frasco de perfume ilustrado"
           ratio="1/1"
           sizes="160px"
@@ -226,13 +226,13 @@ const send = () => {
           ratio="1/1"
         />
         <UiImage
-          src="/ui/nao-existe.webp"
+          src="/amostras/nao-existe.webp"
           alt="Foto que falhou ao carregar"
           ratio="1/1"
         />
       </div>
       <UiImage
-        src="/ui/amostra-frasco.svg"
+        src="/amostras/frasco.svg"
         alt=""
         ratio="16/9"
         radius="lg"

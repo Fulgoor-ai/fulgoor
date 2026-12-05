@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import UiImage from '../app/components/ui/Image.vue'
 
-const base = { src: '/ui/amostra-frasco.svg', alt: 'Frasco de perfume', ratio: '1/1' } as const
+const base = { src: '/amostras/frasco.svg', alt: 'Frasco de perfume', ratio: '1/1' } as const
 
 // happy-dom não baixa imagens e responde `complete = true` na hora.
 // Num navegador, uma imagem lazy ainda não carregada tem `complete = false`.
@@ -48,7 +48,7 @@ describe('UiImage', () => {
 
   it('trocar o src volta a carregar', async () => {
     const w = await mountSuspended(UiImage, { props: { ...base, src: null } })
-    await w.setProps({ src: '/ui/outra.svg' })
+    await w.setProps({ src: '/amostras/outra.svg' })
     expect(w.find('.skeleton').exists()).toBe(true)
   })
 
@@ -64,7 +64,7 @@ describe('UiImage', () => {
 
   it('serve a imagem sem passar pelo ipx (provider none)', async () => {
     const w = await mountSuspended(UiImage, { props: base })
-    expect(w.get('img').attributes('src')).toBe('/ui/amostra-frasco.svg')
+    expect(w.get('img').attributes('src')).toBe('/amostras/frasco.svg')
   })
   it('imagem que carregou antes da hidratação não fica presa no skeleton', async () => {
     imageState(true, 400)

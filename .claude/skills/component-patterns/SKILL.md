@@ -64,8 +64,11 @@ defineSlots<{
   container explicitamente nomeados (`...Container`) — evite.
 - `v-model` via `defineModel()` para inputs/seleção.
 - Slots para conteúdo variável; scoped slots quando o pai precisa do dado.
-- Repasse atributos: primitivos clicáveis aceitam `as` (`button` | `NuxtLink`)
-  e deixam `$attrs` cair no elemento raiz certo.
+- Repasse atributos: primitivos clicáveis viram `NuxtLink` quando recebem `to`
+  e `<button type="button">` quando não recebem (não existe `as="NuxtLink"` — evita
+  link sem destino). `$attrs` (ex.: `@click`) cai no elemento raiz.
+- Card inteiro clicável: `<UiCard interactive>` + ação principal com
+  `class="stretched-link"` (definida em `base.css`).
 - Nada de `any` em prop pública.
 
 ## Estilo

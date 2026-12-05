@@ -72,16 +72,17 @@ meça contra a cor resultante (vidro sobre o gradiente), não contra o token iso
 
 ## Primitivos `Ui*` (layers/base/app/components/ui)
 
-Inventário alvo, derivado das telas. Crie sob demanda, não antecipadamente:
+Inventário alvo, derivado das telas (✅ = existe). Crie sob demanda, não antecipadamente.
+Vitrine para revisão visual: rota `/ui` (`app/pages/ui.vue`) — adicione cada primitivo novo nela.
 
 | Componente | Variantes / notas |
 |---|---|
-| `UiButton` | `variant: primary (preto) \| soft (violeta) \| ghost`, `size: sm\|md\|lg`, `block`, `loading`, `as` (button/NuxtLink) |
+| `UiButton` ✅ | `variant: primary (preto) \| soft (violeta) \| ghost`, `size: sm\|md\|lg`, `block`, `loading`, `to` (vira link), slots `leading`/`trailing` |
 | `UiIconButton` | Exige `label` (vira `aria-label`). Usado em menu, voltar, carrinho, seta de card |
-| `UiChip` | `selected`, `as`. Quick replies e filtros |
+| `UiChip` ✅ | Resposta rápida (sem `selected`) ou filtro (com `selected` → `aria-pressed` + check). `to` |
 | `UiChipGroup` | Scroll horizontal com snap ou wrap; `role="group"` + label |
-| `UiCard` | `surface: glass \| raised \| sunken`, `padding`, `interactive` |
-| `UiMeter` | Barra de nota (Doçura etc.). `value 0–1`, `label`, renderiza `role="meter"` |
+| `UiCard` ✅ | `surface: glass \| raised \| sunken`, `padding: none\|sm\|md\|lg`, `as`, `interactive` (+ `.stretched-link`) |
+| `UiMeter` ✅ | Barra de nota (Doçura etc.). `value 0–1`, `label`, `hideLabel`, `valueText`; `role="meter"` |
 | `UiAvatar` | `variant: assistant` (orbe gradiente) |
 | `UiImage` | Wrapper de `<NuxtImg>` com raio, aspect-ratio fixo e skeleton |
 | `UiSkeleton` | Shimmer respeitando reduced-motion |

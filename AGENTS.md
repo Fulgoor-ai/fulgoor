@@ -67,6 +67,27 @@ máquina nova: `corepack pnpm install` (roda `nuxt prepare`, que gera `.nuxt/`
 
 Nada é commitado com gate vermelho.
 
+## Pull requests e merge (Claude e Codex)
+
+Regra do projeto, válida para os dois agentes. O Claude implementa o frontend e o
+Codex o backend. O outro agente sempre faz a revisão técnica, e o autor corrige os
+achados.
+
+- Abra PR só com `pnpm gate` verde.
+- **PR comum:** abra o PR e rode `gh pr merge <NÚMERO_DO_PR> --auto --squash` com a
+  conta do GitHub autorizada para o agente. O merge acontece quando as checagens
+  obrigatórias da `main` passam.
+- **PR sensível:** mudança em pagamento (Mercado Pago, pedido, reserva, webhook,
+  crédito), estoque (lotes, ajustes, encomendas, disponibilidade) ou acesso ao
+  `/admin` (login, sessão, autorização). Abra como draft (`gh pr create --draft`).
+  Só depois que o outro agente revisar sem achado bloqueante, rode
+  `gh pr ready <N>` e `gh pr merge <N> --auto --squash`.
+- Na dúvida, trate o PR como sensível. Issue com label `security-sensitive` é sempre sensível.
+- Nunca use `--admin`, nunca pule checagem e nunca faça merge sem `--auto`.
+- **Pré-requisito:** o `--auto` só protege se a `main` exigir o gate no CI
+  (MIR-100). Até lá, a `main` não tem proteção e o comando faria merge sem checagem.
+  Abra o PR, não habilite o auto-merge e avise no PR.
+
 ## Deploy de QA (Cloudflare Workers)
 
 - URL: https://fulgoor-qa.miraisoft-co.workers.dev (worker `fulgoor-qa`, config em `wrangler.jsonc`)

@@ -13,6 +13,20 @@ const toggle = (mood: string) => {
 
 const cartCount = ref(2)
 
+// Simula o ciclo do composer: sending → streaming → idle, e o pai limpa o texto.
+const draft = ref('')
+const composerState = ref<'idle' | 'sending' | 'streaming'>('idle')
+let composerTimer: ReturnType<typeof setTimeout> | undefined
+const fakeSend = () => {
+  composerState.value = 'sending'
+  composerTimer = setTimeout(() => {
+    draft.value = ''
+    composerState.value = 'streaming'
+    composerTimer = setTimeout(() => (composerState.value = 'idle'), 3000)
+  }, 800)
+}
+onBeforeUnmount(() => clearTimeout(composerTimer))
+
 const sending = ref(false)
 const send = () => {
   sending.value = true
@@ -255,6 +269,32 @@ const send = () => {
 
     <section class="showcase__section">
       <h2 class="showcase__label">
+        ConversationComposer
+      </h2>
+      <p class="showcase__hint">
+        Pronto (envie para alternar o placeholder; no desktop, Enter envia):
+      </p>
+      <ConversationComposer
+        v-model="draft"
+        :state="composerState"
+        @submit="fakeSend"
+        @stop="composerState = 'idle'"
+      />
+      <p class="showcase__hint">
+        Enviando:
+      </p>
+      <ConversationComposer
+        model-value="Quero algo doce para a noite"
+        state="sending"
+      />
+      <p class="showcase__hint">
+        Recebendo resposta (Parar ou Esc):
+      </p>
+      <ConversationComposer state="streaming" />
+    </section>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
         UiMeter
       </h2>
       <UiMeter
@@ -331,6 +371,11 @@ const send = () => {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: var(--fg-radius-md);
+}
+
+.showcase__hint {
+  font-size: var(--fg-font-size-sm);
+  color: var(--fg-text-secondary);
 }
 
 .showcase__card-link {

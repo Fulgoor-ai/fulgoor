@@ -123,7 +123,7 @@ describe('carrossel: escolher decant', () => {
     const choose = carousel.findAll('button').filter(b => b.text() === 'Escolher decant')
 
     await choose[0]!.trigger('click')
-    expect(carousel.get('dialog').text()).toContain('Encomenda · chega em 10 a 18 dias')
+    expect(carousel.get('dialog').text()).toContain('Sob encomenda · chega em 10 a 18 dias')
     await carousel.get('dialog button[aria-label^="Adicionar decant"]').trigger('click')
     await flushPromises()
     expect(kit.has('amber-oud-gold')).toBe(true)

@@ -209,6 +209,7 @@
   --fg-bubble-assistant-bg: var(--fg-surface-glass);
   --fg-bubble-assistant-fg: var(--fg-text-primary);
   --fg-bubble-max-width: 85%;
+  --fg-border-width-thin: 0.0625rem; /* 1 — campos de formulário */
   --fg-border-width-dashed: 0.125rem; /* 2 — vaga tracejada do kit */
   --fg-kit-slot-min-height: 8rem;
   --fg-overlay-scrim: rgb(35 35 38 / 0.4); /* fundo atrás de diálogos */
@@ -223,6 +224,7 @@
   --fg-composer-min-height: 6rem;
   --fg-composer-shadow-focus: var(--fg-shadow-md), var(--fg-focus-ring); /* anel no contêiner */
   /* max(): fonte efetiva ≥16px, senão o iOS dá zoom ao focar o campo. */
+  --fg-input-font-size: max(1rem, var(--fg-font-size-md)); /* ≥16px: sem zoom no iOS */
   --fg-composer-font-size: max(1rem, var(--fg-font-size-md));
   --fg-composer-input-max-height: calc(var(--fg-composer-font-size) * var(--fg-line-height-normal) * 5); /* 5 linhas */
   --fg-send-bg: linear-gradient(

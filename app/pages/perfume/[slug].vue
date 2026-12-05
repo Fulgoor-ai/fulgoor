@@ -16,20 +16,41 @@ useSeoMeta({
 
 const summary = computed(() => product.value ? toProductSummary(product.value) : null)
 
-// Adicionar decante: com um só decant, vai direto; com mais, abre a escolha.
+// Apresentação escolhida: por padrão, o primeiro decant que pode ser comprado.
 const kit = useKitStore()
 const { has, isFull, canChoose, add } = useAddToKit()
-const picking = ref(false)
-const decants = computed(() => summary.value?.presentations.filter(p => p.kind === 'decant') ?? [])
+const purchasable = (state: string) => state === 'ready' || state === 'on_order'
+const chosenId = ref<string>()
+const presentations = computed(() => product.value?.presentations ?? [])
+const selected = computed(() =>
+  presentations.value.find(p => p.id === chosenId.value)
+  ?? presentations.value.find(p => p.kind === 'decant' && purchasable(p.availability.state))
+  ?? presentations.value[0],
+)
+const selectedLabel = computed(() =>
+  selected.value ? `${selected.value.kind === 'decant' ? 'Decant' : 'Frasco'} de ${selected.value.volumeMl} ml` : '',
+)
 const inKit = computed(() => !!summary.value && has(summary.value.slug))
 const blockedByFull = computed(() => isFull.value && !inKit.value)
+const wantsNotice = ref(false)
+watch(selected, () => (wantsNotice.value = false))
 
-function addDecant() {
+// Ação principal por estado da apresentação escolhida (a UI não decide nada sozinha).
+const primary = computed<'add' | 'in_kit' | 'full' | 'bottle' | 'notify' | 'unavailable'>(() => {
+  const p = selected.value
+  if (!p) return 'unavailable'
+  if (p.availability.state === 'unavailable') return 'unavailable'
+  if (p.availability.state === 'interest_list') return 'notify'
+  if (p.kind === 'bottle') return 'bottle'
+  if (inKit.value) return 'in_kit'
+  return blockedByFull.value ? 'full' : 'add'
+})
+
+function addSelected() {
   const s = summary.value
-  if (!s || !canChoose(s)) return
-  const [only] = decants.value
-  if (decants.value.length === 1 && only) add(s, only.id)
-  else picking.value = true
+  const p = selected.value
+  if (!s || !p || !canChoose(s)) return
+  add(s, p.id)
 }
 
 const fromCents = computed(() => product.value ? Math.min(...product.value.presentations.map(p => p.priceCents)) : 0)
@@ -62,10 +83,10 @@ const image = computed(() => product.value?.images[0] ?? null)
       class="detail__state"
     >
       <h1 class="detail__state-title">
-        Não encontramos esse perfume
+        Esse perfume não está disponível por aqui
       </h1>
       <p class="detail__state-text">
-        Ele pode ter saído do catálogo. Volte para a conversa e peça outra opção.
+        Volte para a conversa e peça outra opção.
       </p>
       <UiButton @click="goBack">
         Voltar à conversa
@@ -127,9 +148,48 @@ const image = computed(() => product.value?.images[0] ?? null)
           </p>
         </header>
 
-        <div class="detail__actions">
+        <fieldset class="detail__presentations">
+          <legend class="detail__legend">
+            Apresentação
+          </legend>
+          <label
+            v-for="p in presentations"
+            :key="p.id"
+            class="detail__option"
+            :class="{ 'detail__option--selected': p.id === selected?.id }"
+          >
+            <input
+              v-model="chosenId"
+              type="radio"
+              name="presentation"
+              class="visually-hidden"
+              :value="p.id"
+              :checked="p.id === selected?.id"
+            >
+            <span class="detail__option-main">
+              <span class="detail__option-name">
+                {{ p.kind === 'decant' ? 'Decant' : 'Frasco' }} de {{ p.volumeMl }} ml
+              </span>
+              <CatalogAvailability :availability="p.availability" />
+            </span>
+            <UiPrice
+              :cents="p.priceCents"
+              size="md"
+            />
+          </label>
+        </fieldset>
+
+        <div
+          v-if="selected"
+          class="detail__actions"
+        >
+          <CatalogAvailability
+            :availability="selected.availability"
+            variant="detail"
+          />
+
           <UiButton
-            v-if="inKit"
+            v-if="primary === 'in_kit'"
             variant="soft"
             block
             disabled
@@ -142,8 +202,8 @@ const image = computed(() => product.value?.images[0] ?? null)
             </template>
             No seu kit
           </UiButton>
-          <template v-else-if="blockedByFull">
-            <p class="detail__full">
+          <template v-else-if="primary === 'full'">
+            <p class="detail__note">
               Seu kit já tem {{ kit.capacity }} perfumes
             </p>
             <UiButton
@@ -154,21 +214,49 @@ const image = computed(() => product.value?.images[0] ?? null)
               Ver kit
             </UiButton>
           </template>
+          <p
+            v-else-if="primary === 'bottle'"
+            class="detail__note"
+          >
+            O frasco entra pelo crédito do kit: teste os decants em casa e converta o valor.
+          </p>
+          <template v-else-if="primary === 'notify'">
+            <UiButton
+              v-if="!wantsNotice"
+              block
+              @click="wantsNotice = true"
+            >
+              Quero ser avisado
+            </UiButton>
+            <CatalogInterestForm
+              v-else
+              :presentation-id="selected.id"
+              :presentation-label="selectedLabel"
+            />
+          </template>
+          <template v-else-if="primary === 'unavailable'">
+            <UiButton
+              block
+              disabled
+              aria-describedby="unavailable-reason"
+            >
+              Indisponível
+            </UiButton>
+            <p
+              id="unavailable-reason"
+              class="detail__note"
+            >
+              Esta apresentação está indisponível no momento.
+            </p>
+          </template>
           <UiButton
             v-else
             block
-            @click="addDecant"
+            @click="addSelected"
           >
-            Adicionar decante
+            Adicionar ao kit
           </UiButton>
         </div>
-
-        <KitPresentationPicker
-          v-if="summary"
-          v-model:open="picking"
-          :product="summary"
-          @pick="add(summary, $event)"
-        />
 
         <p
           v-if="product.description"
@@ -265,7 +353,59 @@ const image = computed(() => product.value?.images[0] ?? null)
   gap: var(--fg-space-2);
 }
 
-.detail__full {
+.detail__presentations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fg-space-2);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.detail__legend {
+  padding: 0;
+  margin-block-end: var(--fg-space-2);
+  font-size: var(--fg-font-size-sm);
+  font-weight: var(--fg-font-weight-medium);
+  color: var(--fg-text-secondary);
+}
+
+.detail__option {
+  display: flex;
+  gap: var(--fg-space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--fg-tap-target);
+  padding: var(--fg-space-3);
+  cursor: pointer;
+  background-color: var(--fg-surface-raised);
+  border: var(--fg-border-width-thin) solid var(--fg-border-strong);
+  border-radius: var(--fg-radius-lg);
+}
+
+/* Selecionado: borda de destaque + ícone de estado no texto, não só cor. */
+.detail__option--selected {
+  border-color: var(--fg-border-accent);
+  box-shadow: var(--fg-focus-ring);
+}
+
+.detail__option:has(:focus-visible) {
+  box-shadow: var(--fg-focus-ring);
+}
+
+.detail__option-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fg-space-1);
+  min-width: 0;
+}
+
+.detail__option-name {
+  font-weight: var(--fg-font-weight-semibold);
+}
+
+.detail__note {
   margin: 0;
   font-size: var(--fg-font-size-sm);
   color: var(--fg-text-secondary);

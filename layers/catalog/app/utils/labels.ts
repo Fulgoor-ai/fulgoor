@@ -71,12 +71,25 @@ export const sensoryLabels = {
   longevity: 'Fixação',
 } as const
 
-/** Texto curto de disponibilidade. Até a MIR-94 trazer o componente próprio. */
-export function availabilityText(availability: Availability): string {
+/** Faixa de dias: "12 a 18 dias" ou "5 dias" quando min = max. */
+export function dayRange(min: number, max: number): string {
+  return min === max ? `${min} ${min === 1 ? 'dia' : 'dias'}` : `${min} a ${max} dias`
+}
+
+/**
+ * Texto de disponibilidade em português. `compact` é o curto (cards, listas);
+ * `detail` acrescenta prazo de envio. Nunca depende só de cor ou ícone.
+ */
+export function availabilityText(availability: Availability, variant: 'compact' | 'detail' = 'compact'): string {
   switch (availability.state) {
-    case 'ready': return availability.lowStock ? 'Pronta entrega · últimas unidades' : 'Pronta entrega'
-    case 'on_order': return `Encomenda · chega em ${availability.leadTimeDays.min} a ${availability.leadTimeDays.max} dias`
-    case 'interest_list': return 'Lista de interesse'
+    case 'ready': {
+      const base = variant === 'detail'
+        ? `Pronta entrega · envio em até ${availability.dispatchDays} ${availability.dispatchDays === 1 ? 'dia útil' : 'dias úteis'}`
+        : 'Pronta entrega'
+      return availability.lowStock ? `${base} · Últimas unidades` : base
+    }
+    case 'on_order': return `Sob encomenda · chega em ${dayRange(availability.leadTimeDays.min, availability.leadTimeDays.max)}`
+    case 'interest_list': return 'Lista de interesse · sem cobrança'
     case 'unavailable': return 'Indisponível'
   }
 }

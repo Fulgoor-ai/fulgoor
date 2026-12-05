@@ -1,0 +1,44 @@
+{
+  "name": "fulgoor",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "lint": "eslint . && stylelint \"**/*.{css,vue}\" && node scripts/check-boundaries.mjs",
+    "lint:fix": "eslint . --fix && stylelint \"**/*.{css,vue}\" --fix",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "gate": "node --run lint && node --run typecheck && node --run test"
+  },
+  "dependencies": {
+    "@iconify-json/lucide": "^1.2.163",
+    "@nuxt/fonts": "^1.2.2",
+    "@nuxt/icon": "^2.6.4",
+    "@nuxt/image": "^2.2.1",
+    "@pinia/nuxt": "^1.0.3",
+    "nuxt": "^4.7.1",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "^1.17.0",
+    "@nuxt/test-utils": "^4.4.0",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.16.0",
+    "happy-dom": "^21.0.4",
+    "postcss-html": "^2.0.1",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard-vue": "^2.0.0",
+    "stylelint-declaration-strict-value": "^1.13.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.14"
+  }
+}

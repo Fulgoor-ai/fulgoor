@@ -154,6 +154,15 @@ const image = computed(() => props.product.image)
   overflow-wrap: anywhere;
 }
 
+/* Comparação: o título ocupa sempre 2 linhas, para as barras ficarem alinhadas entre os cards */
+.product-card--compare .product-card__title-row {
+  min-height: calc(var(--fg-font-size-md) * var(--fg-line-height-snug) * 2);
+}
+
+.product-card--compare {
+  height: 100%;
+}
+
 /* Nome longo quebra em até 2 linhas com reticências */
 .product-card__link {
   display: -webkit-box;

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Suggestion } from '#conversation/types/message'
 
+definePageMeta({ pageTransition: { name: 'fade', mode: 'out-in' } })
+
 const route = useRoute()
 const id = computed(() => String(route.params.id))
 
@@ -13,6 +15,8 @@ useSeoMeta({ title: () => conversation.value?.title ? `${conversation.value.titl
 onMounted(() => {
   if (!conversation.value) navigateTo('/', { replace: true })
 })
+
+providePartActions({ send: value => onSubmit(value) })
 
 const text = ref('')
 const composer = ref<{ focus: () => void } | null>(null)

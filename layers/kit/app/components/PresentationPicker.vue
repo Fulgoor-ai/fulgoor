@@ -73,9 +73,7 @@ function pick(id: string) {
             <p class="picker__name">
               Decant de {{ presentation.volumeMl }} ml
             </p>
-            <p class="picker__availability">
-              {{ availabilityText(presentation.availability) }}
-            </p>
+            <CatalogAvailability :availability="presentation.availability" />
           </div>
           <UiPrice
             :cents="presentation.priceCents"
@@ -161,16 +159,10 @@ function pick(id: string) {
   align-items: center;
 }
 
-.picker__name,
-.picker__availability {
-  margin: 0;
-}
-
 .picker__name {
   font-weight: var(--fg-font-weight-semibold);
 }
 
-.picker__availability,
 .picker__empty {
   margin: 0;
   font-size: var(--fg-font-size-xs);

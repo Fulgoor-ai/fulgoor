@@ -53,11 +53,28 @@ function pick(id: string) {
     @click="onBackdrop"
   >
     <div class="picker__content">
-      <h2 class="picker__title">
-        {{ product.name }}
-      </h2>
-      <p class="picker__brand">
-        {{ product.brand }}
+      <header class="picker__header">
+        <div class="picker__heading">
+          <p class="picker__brand">
+            {{ product.brand }}
+          </p>
+          <h2 class="picker__title">
+            {{ product.name }}
+          </h2>
+        </div>
+        <UiIconButton
+          label="Fechar"
+          icon="lucide:x"
+          variant="soft"
+          @click="open = false"
+        />
+      </header>
+
+      <p
+        v-if="decants.length"
+        class="picker__hint"
+      >
+        Escolha o tamanho para testar em casa:
       </p>
 
       <ul
@@ -69,23 +86,23 @@ function pick(id: string) {
           :key="presentation.id"
           class="picker__item"
         >
-          <div class="picker__info">
+          <div class="picker__row">
             <p class="picker__name">
               Decant de {{ presentation.volumeMl }} ml
             </p>
-            <CatalogAvailability :availability="presentation.availability" />
+            <UiPrice
+              :cents="presentation.priceCents"
+              size="md"
+            />
           </div>
-          <UiPrice
-            :cents="presentation.priceCents"
-            size="md"
-          />
+          <CatalogAvailability :availability="presentation.availability" />
           <UiButton
             v-if="purchasable(presentation.availability.state)"
-            size="sm"
+            block
             :aria-label="`Adicionar decant de ${presentation.volumeMl} ml ao kit`"
             @click="pick(presentation.id)"
           >
-            Adicionar
+            Adicionar ao kit
           </UiButton>
         </li>
       </ul>
@@ -96,26 +113,22 @@ function pick(id: string) {
       >
         Este perfume não tem decant no momento.
       </p>
-
-      <UiButton
-        variant="ghost"
-        block
-        @click="open = false"
-      >
-        Cancelar
-      </UiButton>
     </div>
   </dialog>
 </template>
 
 <style scoped>
+/* Mobile: folha colada na base, como o resto dos apps; o polegar alcança tudo.
+   O reset global zera a margem do <dialog>, que o centralizaria sozinho. */
 .picker {
-  width: min(100% - var(--fg-space-8), var(--fg-kit-picker-width));
+  width: 100%;
+  max-width: var(--fg-kit-picker-width);
   padding: 0;
+  margin: auto auto 0;
   color: var(--fg-text-primary);
   background-color: var(--fg-surface-raised);
   border: 0;
-  border-radius: var(--fg-radius-xl);
+  border-radius: var(--fg-radius-xl) var(--fg-radius-xl) 0 0;
   box-shadow: var(--fg-shadow-md);
 }
 
@@ -128,6 +141,24 @@ function pick(id: string) {
   flex-direction: column;
   gap: var(--fg-space-3);
   padding: var(--fg-space-5);
+  padding-bottom: var(--fg-sheet-padding-bottom);
+}
+
+.picker__header {
+  display: flex;
+  gap: var(--fg-space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.picker__heading {
+  min-width: 0;
+}
+
+.picker__brand {
+  margin: 0;
+  font-size: var(--fg-font-size-sm);
+  color: var(--fg-text-secondary);
 }
 
 .picker__title {
@@ -137,7 +168,7 @@ function pick(id: string) {
   overflow-wrap: anywhere;
 }
 
-.picker__brand {
+.picker__hint {
   margin: 0;
   font-size: var(--fg-font-size-sm);
   color: var(--fg-text-secondary);
@@ -153,19 +184,37 @@ function pick(id: string) {
 }
 
 .picker__item {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fg-space-2);
+  padding: var(--fg-space-4);
+  background-color: var(--fg-surface-sunken);
+  border-radius: var(--fg-radius-xl);
+}
+
+.picker__row {
+  display: flex;
   gap: var(--fg-space-3);
-  align-items: center;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
 .picker__name {
+  margin: 0;
   font-weight: var(--fg-font-weight-semibold);
 }
 
 .picker__empty {
   margin: 0;
-  font-size: var(--fg-font-size-xs);
+  font-size: var(--fg-font-size-sm);
   color: var(--fg-text-secondary);
+}
+
+/* Desktop: caixa centralizada */
+@media (width >= 768px) {
+  .picker {
+    margin: auto;
+    border-radius: var(--fg-radius-xl);
+  }
 }
 </style>

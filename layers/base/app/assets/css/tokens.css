@@ -215,6 +215,7 @@
   --fg-kit-slot-min-height: 8rem;
   --fg-overlay-scrim: rgb(35 35 38 / 0.4); /* fundo atrás de diálogos */
   --fg-kit-picker-width: 26rem;
+  --fg-sheet-padding-bottom: calc(var(--fg-space-5) + var(--fg-safe-bottom)); /* folha na base: respeita a barra do iPhone */
   --fg-dialog-width: 26rem; /* diálogos de confirmação */
   --fg-toast-bottom: 8rem; /* acima do composer e da barra do resumo do kit */
   --fg-kit-summary-space: 6rem; /* respiro para a barra fixa do resumo no mobile */

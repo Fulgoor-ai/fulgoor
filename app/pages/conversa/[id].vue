@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ProductSummary } from '#catalog/types/product'
 import type { Suggestion } from '#conversation/types/message'
 
 definePageMeta({ pageTransition: { name: 'fade', mode: 'out-in' } })
@@ -45,12 +46,29 @@ const suggestions = computed(() => {
   return last.parts.flatMap(part => (part.type === 'suggestions' ? part.items : []))
 })
 
+// "Comparar fragrâncias" usa os perfumes do último carrossel. Sem pelo menos 2, a sugestão some.
+const carousel = computed(() => lastCarouselProducts(messages.value))
+const canCompare = computed(() => carousel.value.length >= COMPARE_MIN)
+const visibleSuggestions = computed(() =>
+  suggestions.value.filter(s => !(s.kind === 'action' && s.id === 'compare') || canCompare.value),
+)
+
+// Com mais de 3 perfumes, a pessoa escolhe quais comparar.
+const choosing = ref(false)
+
 function onSuggestion(suggestion: Suggestion) {
   if (suggestion.kind === 'action') {
-    // TODO: "Comparar fragrâncias" e outras ações entram com a issue de comparação.
+    if (suggestion.id !== 'compare') return
+    if (carousel.value.length > COMPARE_MAX) choosing.value = true
+    else onSubmit(compareMessage(carousel.value))
     return
   }
   onSubmit(suggestion.prompt ?? suggestion.label)
+}
+
+function onCompare(products: ProductSummary[]) {
+  choosing.value = false
+  onSubmit(compareMessage(products))
 }
 
 async function onSubmit(value: string) {
@@ -74,8 +92,15 @@ async function onSubmit(value: string) {
       @retry="retry($event)"
     />
     <div class="conversa__composer">
+      <ConversationComparePicker
+        v-if="choosing && suggestions.length"
+        :products="carousel"
+        @compare="onCompare"
+        @cancel="choosing = false"
+      />
       <ConversationSuggestions
-        :items="suggestions"
+        v-else
+        :items="visibleSuggestions"
         @select="onSuggestion"
       />
       <ConversationComposer

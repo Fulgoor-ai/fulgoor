@@ -4,7 +4,11 @@ import type { Message } from '#conversation/types/message'
 /** Distância do fim, em px, que ainda conta como "estava no fim". */
 const FOLLOW_TOLERANCE = 80
 
-const props = defineProps<{ messages: readonly Message[] }>()
+const props = defineProps<{
+  messages: readonly Message[]
+  /** Com chave, a rolagem é lembrada e devolvida ao voltar para a conversa. */
+  scrollKey?: string
+}>()
 
 const emit = defineEmits<{
   retry: [messageId: string]
@@ -51,6 +55,7 @@ function alignToStart(id: string) {
 function onScroll() {
   const el = scroller.value
   if (!el) return
+  if (props.scrollKey) saveScroll(props.scrollKey, el.scrollTop)
   atEnd.value = distanceFromEnd(el) <= FOLLOW_TOLERANCE
   if (atEnd.value) hasNew.value = false
 }
@@ -72,7 +77,12 @@ watch(signature, async (_, previous) => {
   else hasNew.value = true
 }, { flush: 'post' })
 
-onMounted(scrollToEnd)
+onMounted(() => {
+  const saved = props.scrollKey ? loadScroll(props.scrollKey) : null
+  if (saved === null || !scroller.value) return scrollToEnd()
+  scroller.value.scrollTop = saved
+  atEnd.value = distanceFromEnd(scroller.value) <= FOLLOW_TOLERANCE
+})
 
 defineExpose({ scrollToEnd })
 </script>

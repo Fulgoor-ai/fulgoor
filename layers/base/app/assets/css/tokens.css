@@ -222,6 +222,16 @@
   --fg-badge-bg: var(--fg-surface-inverse);
   --fg-badge-fg: var(--fg-text-on-inverse);
 
+  /* Carregamento (UiSkeleton). A duração herda o zero do prefers-reduced-motion. */
+  --fg-skeleton-base: var(--fg-surface-sunken);
+  --fg-skeleton-shimmer: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--fg-surface-raised) 50%,
+    transparent 100%
+  );
+  --fg-skeleton-duration: calc(var(--fg-duration-slow) * 4);
+
   --fg-avatar-assistant: conic-gradient(
     from 200deg,
     #3b2c9e,

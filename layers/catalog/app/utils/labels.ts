@@ -93,3 +93,22 @@ export function availabilityText(availability: Availability, variant: 'compact' 
     case 'unavailable': return 'Indisponível'
   }
 }
+
+export const productStatusLabels = {
+  draft: 'Rascunho',
+  published: 'Publicado',
+  inactive: 'Inativo',
+} as const
+
+export const productStatusIcons = {
+  draft: 'lucide:pencil',
+  published: 'lucide:circle-check',
+  inactive: 'lucide:circle-slash',
+} as const
+
+export const abParticipationLabels = {
+  both: 'Nas duas variantes',
+  b_only: 'Só na variante B (catálogo ampliado)',
+} as const
+
+export const presentationKindLabels = { decant: 'Decant', bottle: 'Frasco' } as const

@@ -135,6 +135,7 @@
   --fg-width-thread: 45rem; /* 720 — coluna da conversa (MIR-58) */
   --fg-width-rich: 60rem; /* 960 — respostas ricas (carrossel, comparação) */
   --fg-width-page: 70rem; /* 1120 — detalhe e kit no desktop */
+  --fg-width-admin: 64rem; /* 1024 — painel /admin */
   --fg-content-max: var(--fg-width-thread); /* legado: use --fg-width-thread */
   --fg-gutter: var(--fg-space-4);
   --fg-gutter-start: max(var(--fg-gutter), env(safe-area-inset-left, 0px)); /* gutter + entalhe lateral */
@@ -214,6 +215,7 @@
   --fg-kit-slot-min-height: 8rem;
   --fg-overlay-scrim: rgb(35 35 38 / 0.4); /* fundo atrás de diálogos */
   --fg-kit-picker-width: 26rem;
+  --fg-dialog-width: 26rem; /* diálogos de confirmação */
   --fg-toast-bottom: 8rem; /* acima do composer e da barra do resumo do kit */
   --fg-kit-summary-space: 6rem; /* respiro para a barra fixa do resumo no mobile */
   --fg-mood-card-width: 9.5rem; /* 152 — o terceiro card aparece cortado no mobile */

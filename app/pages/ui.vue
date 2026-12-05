@@ -17,6 +17,11 @@ const toggle = (mood: string) => {
 
 const cartCount = ref(2)
 
+const formName = ref('')
+const formKind = ref('decant')
+const formNotes = ref('')
+const confirming = ref(false)
+
 const toast = useToast()
 const showToast = () => toast.show({ message: 'Adicionado ao kit', actions: [{ label: 'Ver kit', onClick: () => {} }, { label: 'Desfazer', onClick: () => {} }] })
 
@@ -230,6 +235,66 @@ const send = () => {
       <UiSectionLabel as="p">
         Notas
       </UiSectionLabel>
+    </section>
+
+    <section class="showcase__section">
+      <h2 class="showcase__label">
+        UiField, UiInput, UiSelect, UiTextarea e UiConfirm
+      </h2>
+      <UiField
+        v-slot="f"
+        label="Nome"
+        hint="Como aparece na embalagem."
+      >
+        <UiInput
+          :id="f.id"
+          v-model="formName"
+          :aria-describedby="f.describedby"
+        />
+      </UiField>
+      <UiField
+        v-slot="f"
+        label="Com erro"
+        error="Informe o nome."
+      >
+        <UiInput
+          :id="f.id"
+          model-value=""
+          :invalid="f.invalid"
+          :aria-describedby="f.describedby"
+        />
+      </UiField>
+      <UiField
+        v-slot="f"
+        label="Tipo"
+      >
+        <UiSelect
+          :id="f.id"
+          v-model="formKind"
+          :options="[{ value: 'decant', label: 'Decant' }, { value: 'bottle', label: 'Frasco' }]"
+        />
+      </UiField>
+      <UiField
+        v-slot="f"
+        label="Descrição"
+      >
+        <UiTextarea
+          :id="f.id"
+          v-model="formNotes"
+        />
+      </UiField>
+      <UiButton
+        variant="soft"
+        @click="confirming = true"
+      >
+        Abrir confirmação
+      </UiButton>
+      <UiConfirm
+        v-model:open="confirming"
+        title="Desativar este perfume?"
+        text="O cliente deixa de ver este perfume."
+        confirm-label="Desativar"
+      />
     </section>
 
     <section class="showcase__section">
